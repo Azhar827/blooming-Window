@@ -1,0 +1,1125 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <title>Square Feet Calculator with Unit Toggle and Size Summary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+    }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <header class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <h1 class="text-4xl font-extrabold text-gray-900 text-center sm:text-left">Square Feet Calculator</h1>
+      <div class="mt-4 sm:mt-0 flex justify-center space-x-8 text-lg font-semibold text-gray-800">
+        <label class="inline-flex items-center cursor-pointer select-none">
+          <input type="radio" name="unitToggle" value="feet" class="form-radio h-6 w-6 text-blue-600" />
+          <span class="ml-2">Feet (decimal)</span>
+        </label>
+        <label class="inline-flex items-center cursor-pointer select-none">
+          <input type="radio" name="unitToggle" value="inch" class="form-radio h-6 w-6 text-blue-600" />
+          <span class="ml-2">Inches only</span>
+        </label>
+        <label class="inline-flex items-center cursor-pointer select-none">
+          <input type="radio" name="unitToggle" value="mm" checked class="form-radio h-6 w-6 text-blue-600" />
+          <span class="ml-2">Millimeters (mm)</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl mx-auto px-6 py-8 flex flex-col">
+    <section class="bg-white rounded-xl shadow-2xl p-10 flex-shrink-0 w-full flex flex-col">
+      <form class="space-y-10 flex flex-col" id="calcForm" novalidate>
+        <div class="space-y-8 flex-grow overflow-y-auto" id="sizesContainer" style="max-height: 60vh;">
+          <div class="size-entry flex flex-col sm:flex-row sm:space-x-8 items-center">
+            <div class="flex-1 min-w-[120px] w-full sm:w-auto">
+              <label class="block text-gray-800 font-semibold mb-2 text-lg width-label" for="width-0">
+                Width
+              </label>
+              <div class="width-feet-decimal hidden flex space-x-3 items-center">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-input"
+                  id="width-0"
+                  inputmode="decimal"
+                  min="0"
+                  name="width"
+                  placeholder="Width in feet"
+                  required
+                  step="any"
+                  type="number"
+                  value=""
+                />
+              </div>
+              <div class="width-inch-only hidden flex">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-inch-input"
+                  id="width-inch-0"
+                  inputmode="numeric"
+                  min="0"
+                  name="widthInch"
+                  placeholder="Width in inches"
+                  required
+                  step="1"
+                  type="number"
+                  value=""
+                />
+              </div>
+              <div class="width-mm-only flex">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-mm-input"
+                  id="width-mm-0"
+                  inputmode="numeric"
+                  min="0"
+                  name="widthMm"
+                  placeholder="Width in millimeters"
+                  required
+                  step="1"
+                  type="number"
+                  value=""
+                />
+              </div>
+            </div>
+
+            <div class="flex-1 min-w-[120px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label class="block text-gray-800 font-semibold mb-2 text-lg length-label" for="length-0">
+                Length
+              </label>
+              <div class="length-feet-decimal hidden flex space-x-3 items-center">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-input"
+                  id="length-0"
+                  inputmode="decimal"
+                  min="0"
+                  name="length"
+                  placeholder="Length in feet"
+                  required
+                  step="any"
+                  type="number"
+                  value=""
+                />
+              </div>
+              <div class="length-inch-only hidden flex">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-inch-input"
+                  id="length-inch-0"
+                  inputmode="numeric"
+                  min="0"
+                  name="lengthInch"
+                  placeholder="Length in inches"
+                  required
+                  step="1"
+                  type="number"
+                  value=""
+                />
+              </div>
+              <div class="length-mm-only flex">
+                <input
+                  autocomplete="off"
+                  class="w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-mm-input"
+                  id="length-mm-0"
+                  inputmode="numeric"
+                  min="0"
+                  name="lengthMm"
+                  placeholder="Length in millimeters"
+                  required
+                  step="1"
+                  type="number"
+                  value=""
+                />
+              </div>
+            </div>
+
+            <div class="w-32 min-w-[100px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label
+                class="block text-gray-800 font-semibold mb-2 text-lg"
+                for="quantity-0"
+                >Quantity</label
+              >
+              <input
+                autocomplete="off"
+                class="w-full border border-gray-400 rounded-lg px-5 py-4 text-center text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 quantity-input"
+                id="quantity-0"
+                inputmode="numeric"
+                min="1"
+                name="quantity"
+                placeholder="Qty"
+                required
+                step="1"
+                type="number"
+                value="1"
+              />
+            </div>
+
+            <div class="w-40 min-w-[140px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label class="block text-gray-800 font-semibold mb-2 text-lg">Area (sq ft)</label>
+              <div
+                aria-live="polite"
+                class="h-14 flex items-center justify-center rounded-lg border border-gray-400 bg-gray-100 text-gray-900 font-extrabold text-2xl"
+                id="area-0"
+              >
+                0.00
+              </div>
+            </div>
+
+            <div class="w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0 relative">
+              <label for="type-0" class="block text-gray-800 font-semibold mb-2 text-lg">Type</label>
+              <select
+                id="type-0"
+                name="type"
+                class="w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600"
+              >
+                <option value=""></option>
+                <option value="Fix">Fix</option>
+                <option value="Sliding">Sliding</option>
+                <option value="Openable">Openable</option>
+                <option value="Other">Other (write below)</option>
+                <option value="Sutar">Sutar</option>
+              </select>
+              <input
+                type="text"
+                id="type-text-0"
+                name="typeText"
+                placeholder="Enter custom type"
+                class="mt-2 w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 hidden"
+              />
+            </div>
+
+            <div class="w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label for="glazing-0" class="block text-gray-800 font-semibold mb-2 text-lg">Glazing</label>
+              <select
+                id="glazing-0"
+                name="glazing"
+                class="w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600"
+              >
+                <option value=""></option>
+                <option value="Double-Glazed">Double-Glazed</option>
+                <option value="Single-Glazed">Single-Glazed</option>
+                <option value="Triple-Glazed">Triple-Glazed</option>
+              </select>
+            </div>
+
+            <div class="w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label for="tempered-0" class="block text-gray-800 font-semibold mb-2 text-lg">Tempered</label>
+              <select
+                id="tempered-0"
+                name="tempered"
+                class="w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600"
+              >
+                <option value=""></option>
+                <option value="Tempered">Tempered</option>
+                <option value="One-Side Tempered">One-Side Tempered</option>
+                <option value="Both-Side Tempered">Both-Side Tempered</option>
+                <option value="Non Tempered">Non Tempered</option>
+                <option value="All Tempered">All Tempered</option>
+              </select>
+            </div>
+
+            <div class="flex-1 min-w-[120px] w-full sm:w-auto mt-6 sm:mt-0">
+              <label for="note-0" class="block text-gray-800 font-semibold mb-2 text-lg">Note</label>
+              <input
+                type="text"
+                id="note-0"
+                name="note"
+                placeholder="Enter note"
+                class="w-full border border-gray-400 rounded-lg px-5 py-4 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600"
+              />
+            </div>
+
+            <button
+              aria-label="Remove this size input"
+              class="removeSizeBtn text-red-700 hover:text-red-900 focus:outline-none focus:ring-4 focus:ring-red-700 rounded-lg p-3 mt-6 sm:mt-0 hidden"
+              type="button"
+            >
+              <i class="fas fa-times fa-2x"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-between items-center space-y-6 sm:space-y-0">
+          <button
+            class="inline-flex items-center space-x-3 text-blue-700 hover:text-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-700 font-extrabold text-xl"
+            id="addSizeBtn"
+            type="button"
+          >
+            <i class="fas fa-plus fa-lg"></i>
+            <span>Add Size</span>
+          </button>
+          <button
+            class="bg-blue-700 text-white font-extrabold text-xl py-4 px-10 rounded-lg hover:bg-blue-800 transition"
+            type="submit"
+            id="calculateBtn"
+          >
+            Calculate Total
+          </button>
+          <button
+            type="button"
+            id="savePdfBtn"
+            class="bg-green-700 text-white font-extrabold text-xl py-4 px-10 rounded-lg hover:bg-green-800 transition flex items-center space-x-3"
+          >
+            <i class="fas fa-file-pdf"></i>
+            <span>Save Summary as PDF</span>
+          </button>
+        </div>
+      </form>
+
+      <div
+        id="totalAreaBox"
+        class="mt-10 p-6 bg-green-100 border border-green-400 rounded-lg text-center text-3xl font-extrabold text-green-800 select-none"
+        aria-live="polite"
+        role="region"
+        aria-label="Total square feet"
+      >
+        Total Area: 0.00 sq ft
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl shadow-2xl p-8 mt-10 w-full">
+      <h2 class="text-3xl font-extrabold text-gray-900 mb-4 text-center">Sizes Summary</h2>
+      <div class="mb-6 flex justify-center">
+        <input
+          type="text"
+          id="summaryName"
+          placeholder="Enter a name for this size summary"
+          class="w-full max-w-md border border-gray-300 rounded-lg px-4 py-3 text-lg text-center focus:outline-none focus:ring-2 focus:ring-blue-600"
+          aria-label="Name for size summary"
+        />
+      </div>
+      <div id="sizesSummary" class="overflow-x-auto">
+        <table class="min-w-full border border-gray-300 rounded-lg text-left text-lg">
+          <thead class="bg-gray-100 sticky top-0 z-10">
+            <tr>
+              <th class="px-6 py-3 border-b border-gray-300">#</th>
+              <th class="px-6 py-3 border-b border-gray-300">Width</th>
+              <th class="px-6 py-3 border-b border-gray-300">Length</th>
+              <th class="px-6 py-3 border-b border-gray-300">Quantity</th>
+              <th class="px-6 py-3 border-b border-gray-300">Area (sq ft)</th>
+              <th class="px-6 py-3 border-b border-gray-300">Type</th>
+              <th class="px-6 py-3 border-b border-gray-300">Glazing</th>
+              <th class="px-6 py-3 border-b border-gray-300">Tempered</th>
+              <th class="px-6 py-3 border-b border-gray-300">Note</th>
+            </tr>
+          </thead>
+          <tbody id="sizesSummaryBody" class="divide-y divide-gray-200">
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const { jsPDF } = window.jspdf;
+      const form = document.getElementById("calcForm");
+      const sizesContainer = document.getElementById("sizesContainer");
+      const totalAreaBox = document.getElementById("totalAreaBox");
+      const unitToggleRadios = document.querySelectorAll('input[name="unitToggle"]');
+      const sizesSummaryBody = document.getElementById("sizesSummaryBody");
+      const addSizeBtn = document.getElementById("addSizeBtn");
+      const summaryNameInput = document.getElementById("summaryName");
+      const savePdfBtn = document.getElementById("savePdfBtn");
+
+      let sizeCount = 1;
+
+      function inchToFeet(inches) {
+        const i = parseFloat(inches);
+        if (isNaN(i) || i < 0) return null;
+        return i / 12;
+      }
+
+      function mmToFeet(mm) {
+        const m = parseFloat(mm);
+        if (isNaN(m) || m < 0) return null;
+        return m / 304.8;
+      }
+
+      function toFeet(value) {
+        const val = parseFloat(value);
+        if (isNaN(val) || val < 0) return null;
+        return val;
+      }
+
+      function updateInputMode(mode) {
+        const entries = sizesContainer.querySelectorAll(".size-entry");
+        entries.forEach((entry) => {
+          const lengthFeetDecimal = entry.querySelector(".length-feet-decimal");
+          const lengthInchOnly = entry.querySelector(".length-inch-only");
+          const lengthMmOnly = entry.querySelector(".length-mm-only");
+          const widthFeetDecimal = entry.querySelector(".width-feet-decimal");
+          const widthInchOnly = entry.querySelector(".width-inch-only");
+          const widthMmOnly = entry.querySelector(".width-mm-only");
+
+          if (mode === "feet") {
+            lengthFeetDecimal.classList.remove("hidden");
+            lengthInchOnly.classList.add("hidden");
+            lengthMmOnly.classList.add("hidden");
+            widthFeetDecimal.classList.remove("hidden");
+            widthInchOnly.classList.add("hidden");
+            widthMmOnly.classList.add("hidden");
+          } else if (mode === "inch") {
+            lengthFeetDecimal.classList.add("hidden");
+            lengthInchOnly.classList.remove("hidden");
+            lengthMmOnly.classList.add("hidden");
+            widthFeetDecimal.classList.add("hidden");
+            widthInchOnly.classList.remove("hidden");
+            widthMmOnly.classList.add("hidden");
+          } else if (mode === "mm") {
+            lengthFeetDecimal.classList.add("hidden");
+            lengthInchOnly.classList.add("hidden");
+            lengthMmOnly.classList.remove("hidden");
+            widthFeetDecimal.classList.add("hidden");
+            widthInchOnly.classList.add("hidden");
+            widthMmOnly.classList.remove("hidden");
+          }
+        });
+        updateAreas();
+        updateSizesSummary();
+        updateTotalArea();
+      }
+
+      function createSizeInput(index) {
+        const div = document.createElement("div");
+        div.className = "size-entry flex flex-col sm:flex-row sm:space-x-8 items-center";
+
+        // Width first
+        const widthDiv = document.createElement("div");
+        widthDiv.className = "flex-1 min-w-[120px] w-full sm:w-auto";
+        const widthLabel = document.createElement("label");
+        widthLabel.className = "block text-gray-800 font-semibold mb-2 text-lg width-label";
+        widthLabel.setAttribute("for", `width-${index}`);
+        widthLabel.textContent = "Width";
+        const widthFeetDecimal = document.createElement("div");
+        widthFeetDecimal.className = "width-feet-decimal hidden flex space-x-3 items-center";
+        const widthInput = document.createElement("input");
+        widthInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-input";
+        widthInput.type = "number";
+        widthInput.min = "0";
+        widthInput.step = "any";
+        widthInput.name = "width";
+        widthInput.id = `width-${index}`;
+        widthInput.placeholder = "Width in feet";
+        widthInput.required = true;
+        widthInput.setAttribute("inputmode", "decimal");
+        widthInput.autocomplete = "off";
+        widthFeetDecimal.appendChild(widthInput);
+        const widthInchOnly = document.createElement("div");
+        widthInchOnly.className = "width-inch-only hidden flex";
+        const widthInchInput = document.createElement("input");
+        widthInchInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-inch-input";
+        widthInchInput.type = "number";
+        widthInchInput.min = "0";
+        widthInchInput.step = "1";
+        widthInchInput.name = "widthInch";
+        widthInchInput.id = `width-inch-${index}`;
+        widthInchInput.placeholder = "Width in inches";
+        widthInchInput.required = true;
+        widthInchInput.setAttribute("inputmode", "numeric");
+        widthInchInput.autocomplete = "off";
+        widthInchOnly.appendChild(widthInchInput);
+        const widthMmOnly = document.createElement("div");
+        widthMmOnly.className = "width-mm-only hidden flex";
+        const widthMmInput = document.createElement("input");
+        widthMmInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 width-mm-input";
+        widthMmInput.type = "number";
+        widthMmInput.min = "0";
+        widthMmInput.step = "1";
+        widthMmInput.name = "widthMm";
+        widthMmInput.id = `width-mm-${index}`;
+        widthMmInput.placeholder = "Width in millimeters";
+        widthMmInput.required = true;
+        widthMmInput.setAttribute("inputmode", "numeric");
+        widthMmInput.autocomplete = "off";
+        widthMmOnly.appendChild(widthMmInput);
+
+        widthDiv.appendChild(widthLabel);
+        widthDiv.appendChild(widthFeetDecimal);
+        widthDiv.appendChild(widthInchOnly);
+        widthDiv.appendChild(widthMmOnly);
+
+        // Length second
+        const lengthDiv = document.createElement("div");
+        lengthDiv.className = "flex-1 min-w-[120px] w-full sm:w-auto mt-6 sm:mt-0";
+        const lengthLabel = document.createElement("label");
+        lengthLabel.className = "block text-gray-800 font-semibold mb-2 text-lg length-label";
+        lengthLabel.setAttribute("for", `length-${index}`);
+        lengthLabel.textContent = "Length";
+        const lengthFeetDecimal = document.createElement("div");
+        lengthFeetDecimal.className = "length-feet-decimal hidden flex space-x-3 items-center";
+        const lengthInput = document.createElement("input");
+        lengthInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-input";
+        lengthInput.type = "number";
+        lengthInput.min = "0";
+        lengthInput.step = "any";
+        lengthInput.name = "length";
+        lengthInput.id = `length-${index}`;
+        lengthInput.placeholder = "Length in feet";
+        lengthInput.required = true;
+        lengthInput.setAttribute("inputmode", "decimal");
+        lengthInput.autocomplete = "off";
+        lengthFeetDecimal.appendChild(lengthInput);
+        const lengthInchOnly = document.createElement("div");
+        lengthInchOnly.className = "length-inch-only hidden flex";
+        const lengthInchInput = document.createElement("input");
+        lengthInchInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-inch-input";
+        lengthInchInput.type = "number";
+        lengthInchInput.min = "0";
+        lengthInchInput.step = "1";
+        lengthInchInput.name = "lengthInch";
+        lengthInchInput.id = `length-inch-${index}`;
+        lengthInchInput.placeholder = "Length in inches";
+        lengthInchInput.required = true;
+        lengthInchInput.setAttribute("inputmode", "numeric");
+        lengthInchInput.autocomplete = "off";
+        lengthInchOnly.appendChild(lengthInchInput);
+        const lengthMmOnly = document.createElement("div");
+        lengthMmOnly.className = "length-mm-only hidden flex";
+        const lengthMmInput = document.createElement("input");
+        lengthMmInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 length-mm-input";
+        lengthMmInput.type = "number";
+        lengthMmInput.min = "0";
+        lengthMmInput.step = "1";
+        lengthMmInput.name = "lengthMm";
+        lengthMmInput.id = `length-mm-${index}`;
+        lengthMmInput.placeholder = "Length in millimeters";
+        lengthMmInput.required = true;
+        lengthMmInput.setAttribute("inputmode", "numeric");
+        lengthMmInput.autocomplete = "off";
+        lengthMmOnly.appendChild(lengthMmInput);
+
+        lengthDiv.appendChild(lengthLabel);
+        lengthDiv.appendChild(lengthFeetDecimal);
+        lengthDiv.appendChild(lengthInchOnly);
+        lengthDiv.appendChild(lengthMmOnly);
+
+        const quantityDiv = document.createElement("div");
+        quantityDiv.className = "w-32 min-w-[100px] w-full sm:w-auto mt-6 sm:mt-0";
+        const quantityLabel = document.createElement("label");
+        quantityLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        quantityLabel.setAttribute("for", `quantity-${index}`);
+        quantityLabel.textContent = "Quantity";
+        const quantityInput = document.createElement("input");
+        quantityInput.className =
+          "w-full border border-gray-400 rounded-lg px-5 py-4 text-center text-xl font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 quantity-input";
+        quantityInput.type = "number";
+        quantityInput.min = "1";
+        quantityInput.step = "1";
+        quantityInput.name = "quantity";
+        quantityInput.id = `quantity-${index}`;
+        quantityInput.placeholder = "Qty";
+        quantityInput.required = true;
+        quantityInput.value = "1";
+        quantityInput.setAttribute("inputmode", "numeric");
+        quantityInput.autocomplete = "off";
+        quantityDiv.appendChild(quantityLabel);
+        quantityDiv.appendChild(quantityInput);
+
+        const areaDivWrapper = document.createElement("div");
+        areaDivWrapper.className = "w-40 min-w-[140px] w-full sm:w-auto mt-6 sm:mt-0";
+        const areaLabel = document.createElement("label");
+        areaLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        areaLabel.textContent = "Area (sq ft)";
+        const areaDiv = document.createElement("div");
+        areaDiv.className =
+          "h-14 flex items-center justify-center rounded-lg border border-gray-400 bg-gray-100 text-gray-900 font-extrabold text-2xl";
+        areaDiv.id = `area-${index}`;
+        areaDiv.textContent = "0.00";
+        areaDiv.setAttribute("aria-live", "polite");
+        areaDivWrapper.appendChild(areaLabel);
+        areaDivWrapper.appendChild(areaDiv);
+
+        const typeDiv = document.createElement("div");
+        typeDiv.className = "w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0 relative";
+        const typeLabel = document.createElement("label");
+        typeLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        typeLabel.setAttribute("for", `type-${index}`);
+        typeLabel.textContent = "Type";
+        const typeSelect = document.createElement("select");
+        typeSelect.id = `type-${index}`;
+        typeSelect.name = "type";
+        typeSelect.className = "w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600";
+        ["", "Fix", "Sliding", "Openable", "Other", "Sutar"].forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt;
+          option.textContent = opt === "" ? "" : (opt === "Other" ? "Other (write below)" : opt);
+          typeSelect.appendChild(option);
+        });
+        const typeTextInput = document.createElement("input");
+        typeTextInput.type = "text";
+        typeTextInput.id = `type-text-${index}`;
+        typeTextInput.name = "typeText";
+        typeTextInput.placeholder = "Enter custom type";
+        typeTextInput.className = "mt-2 w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600 hidden";
+
+        typeSelect.addEventListener("change", () => {
+          if (typeSelect.value === "Other") {
+            typeTextInput.classList.remove("hidden");
+            typeTextInput.required = true;
+          } else {
+            typeTextInput.classList.add("hidden");
+            typeTextInput.required = false;
+            typeTextInput.value = "";
+          }
+          updateSizesSummary();
+        });
+
+        typeTextInput.addEventListener("input", () => {
+          updateSizesSummary();
+        });
+
+        typeDiv.appendChild(typeLabel);
+        typeDiv.appendChild(typeSelect);
+        typeDiv.appendChild(typeTextInput);
+
+        const glazingDiv = document.createElement("div");
+        glazingDiv.className = "w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0";
+        const glazingLabel = document.createElement("label");
+        glazingLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        glazingLabel.setAttribute("for", `glazing-${index}`);
+        glazingLabel.textContent = "Glazing";
+        const glazingSelect = document.createElement("select");
+        glazingSelect.id = `glazing-${index}`;
+        glazingSelect.name = "glazing";
+        glazingSelect.className = "w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600";
+        ["", "Double-Glazed", "Single-Glazed", "Triple-Glazed"].forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt;
+          option.textContent = opt;
+          glazingSelect.appendChild(option);
+        });
+        glazingDiv.appendChild(glazingLabel);
+        glazingDiv.appendChild(glazingSelect);
+
+        const temperedDiv = document.createElement("div");
+        temperedDiv.className = "w-48 min-w-[160px] w-full sm:w-auto mt-6 sm:mt-0";
+        const temperedLabel = document.createElement("label");
+        temperedLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        temperedLabel.setAttribute("for", `tempered-${index}`);
+        temperedLabel.textContent = "Tempered";
+        const temperedSelect = document.createElement("select");
+        temperedSelect.id = `tempered-${index}`;
+        temperedSelect.name = "tempered";
+        temperedSelect.className = "w-full border border-gray-400 rounded-lg px-4 py-3 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600";
+        ["", "Tempered", "One-Side Tempered", "Both-Side Tempered", "Non Tempered", "All Tempered"].forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt;
+          option.textContent = opt;
+          temperedSelect.appendChild(option);
+        });
+        temperedDiv.appendChild(temperedLabel);
+        temperedDiv.appendChild(temperedSelect);
+
+        const noteDiv = document.createElement("div");
+        noteDiv.className = "flex-1 min-w-[120px] w-full sm:w-auto mt-6 sm:mt-0";
+        const noteLabel = document.createElement("label");
+        noteLabel.className = "block text-gray-800 font-semibold mb-2 text-lg";
+        noteLabel.setAttribute("for", `note-${index}`);
+        noteLabel.textContent = "Note";
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.id = `note-${index}`;
+        noteInput.name = "note";
+        noteInput.placeholder = "Enter note";
+        noteInput.className = "w-full border border-gray-400 rounded-lg px-5 py-4 text-lg font-semibold focus:outline-none focus:ring-4 focus:ring-blue-600";
+        noteDiv.appendChild(noteLabel);
+        noteDiv.appendChild(noteInput);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className =
+          "removeSizeBtn text-red-700 hover:text-red-900 focus:outline-none focus:ring-4 focus:ring-red-700 rounded-lg p-3 mt-6 sm:mt-0";
+        removeBtn.setAttribute("aria-label", "Remove this size input");
+        removeBtn.innerHTML = '<i class="fas fa-times fa-2x"></i>';
+        removeBtn.addEventListener("click", () => {
+          div.remove();
+          updateRemoveButtons();
+          updateAreas();
+          updateTotalArea();
+          updateSizesSummary();
+        });
+
+        div.appendChild(widthDiv);
+        div.appendChild(lengthDiv);
+        div.appendChild(quantityDiv);
+        div.appendChild(areaDivWrapper);
+        div.appendChild(typeDiv);
+        div.appendChild(glazingDiv);
+        div.appendChild(temperedDiv);
+        div.appendChild(noteDiv);
+        div.appendChild(removeBtn);
+
+        function updateArea() {
+          const unitMode = getCurrentUnitMode();
+
+          let widthFeet = null;
+          let lengthFeet = null;
+
+          if (unitMode === "feet") {
+            const widthVal = widthInput.value.trim();
+            const lengthVal = lengthInput.value.trim();
+            widthFeet = toFeet(widthVal);
+            lengthFeet = toFeet(lengthVal);
+          } else if (unitMode === "inch") {
+            const widthInchVal = widthInchInput.value.trim();
+            const lengthInchVal = lengthInchInput.value.trim();
+            widthFeet = inchToFeet(widthInchVal);
+            lengthFeet = inchToFeet(lengthInchVal);
+          } else if (unitMode === "mm") {
+            const widthMmVal = widthMmInput.value.trim();
+            const lengthMmVal = lengthMmInput.value.trim();
+            widthFeet = mmToFeet(widthMmVal);
+            lengthFeet = mmToFeet(lengthMmVal);
+          }
+
+          const quantityVal = quantityInput.value.trim();
+          const quantity = parseInt(quantityVal, 10);
+
+          if (
+            widthFeet === null ||
+            lengthFeet === null ||
+            quantityVal === "" ||
+            isNaN(quantity) ||
+            quantity <= 0 ||
+            widthFeet <= 0 ||
+            lengthFeet <= 0
+          ) {
+            areaDiv.textContent = "0.00";
+          } else {
+            const area = widthFeet * lengthFeet * quantity;
+            areaDiv.textContent = area.toFixed(2);
+          }
+          updateTotalArea();
+          updateSizesSummary();
+        }
+
+        widthInput.addEventListener("input", updateArea);
+        widthInchInput.addEventListener("input", updateArea);
+        widthMmInput.addEventListener("input", updateArea);
+        lengthInput.addEventListener("input", updateArea);
+        lengthInchInput.addEventListener("input", updateArea);
+        lengthMmInput.addEventListener("input", updateArea);
+        quantityInput.addEventListener("input", updateArea);
+        typeSelect.addEventListener("change", updateSizesSummary);
+        typeTextInput.addEventListener("input", updateSizesSummary);
+        glazingSelect.addEventListener("change", updateSizesSummary);
+        temperedSelect.addEventListener("change", updateSizesSummary);
+        noteInput.addEventListener("input", updateSizesSummary);
+
+        return div;
+      }
+
+      function getCurrentUnitMode() {
+        const checkedRadio = document.querySelector('input[name="unitToggle"]:checked');
+        return checkedRadio ? checkedRadio.value : "mm";
+      }
+
+      function updateRemoveButtons() {
+        const removeButtons = sizesContainer.querySelectorAll(".removeSizeBtn");
+        if (removeButtons.length === 1) {
+          removeButtons[0].classList.add("hidden");
+        } else {
+          removeButtons.forEach((btn) => btn.classList.remove("hidden"));
+        }
+      }
+
+      function updateAreas() {
+        const sizeEntries = sizesContainer.querySelectorAll(".size-entry");
+        const unitMode = getCurrentUnitMode();
+        sizeEntries.forEach((entry) => {
+          const widthInput = entry.querySelector(".width-input");
+          const widthInchInput = entry.querySelector(".width-inch-input");
+          const widthMmInput = entry.querySelector(".width-mm-input");
+          const lengthInput = entry.querySelector(".length-input");
+          const lengthInchInput = entry.querySelector(".length-inch-input");
+          const lengthMmInput = entry.querySelector(".length-mm-input");
+          const quantityInput = entry.querySelector(".quantity-input");
+          const areaDiv = entry.querySelector(`[id^="area-"]`);
+
+          let widthFeet = null;
+          let lengthFeet = null;
+
+          if (unitMode === "feet") {
+            widthFeet = toFeet(widthInput.value.trim());
+            lengthFeet = toFeet(lengthInput.value.trim());
+          } else if (unitMode === "inch") {
+            widthFeet = inchToFeet(widthInchInput.value.trim());
+            lengthFeet = inchToFeet(lengthInchInput.value.trim());
+          } else if (unitMode === "mm") {
+            widthFeet = mmToFeet(widthMmInput.value.trim());
+            lengthFeet = mmToFeet(lengthMmInput.value.trim());
+          }
+
+          const quantityVal = quantityInput.value.trim();
+          const quantity = parseInt(quantityVal, 10);
+
+          if (
+            widthFeet === null ||
+            lengthFeet === null ||
+            quantityVal === "" ||
+            isNaN(quantity) ||
+            quantity <= 0 ||
+            widthFeet <= 0 ||
+            lengthFeet <= 0
+          ) {
+            areaDiv.textContent = "0.00";
+          } else {
+            const area = widthFeet * lengthFeet * quantity;
+            areaDiv.textContent = area.toFixed(2);
+          }
+        });
+      }
+
+      function updateTotalArea() {
+        const sizeEntries = sizesContainer.querySelectorAll(".size-entry");
+        const unitMode = getCurrentUnitMode();
+        let totalArea = 0;
+        let valid = true;
+        sizeEntries.forEach((entry) => {
+          const widthInput = entry.querySelector(".width-input");
+          const widthInchInput = entry.querySelector(".width-inch-input");
+          const widthMmInput = entry.querySelector(".width-mm-input");
+          const lengthInput = entry.querySelector(".length-input");
+          const lengthInchInput = entry.querySelector(".length-inch-input");
+          const lengthMmInput = entry.querySelector(".length-mm-input");
+          const quantityInput = entry.querySelector(".quantity-input");
+
+          let widthFeet = null;
+          let lengthFeet = null;
+
+          if (unitMode === "feet") {
+            widthFeet = toFeet(widthInput.value.trim());
+            lengthFeet = toFeet(lengthInput.value.trim());
+          } else if (unitMode === "inch") {
+            widthFeet = inchToFeet(widthInchInput.value.trim());
+            lengthFeet = inchToFeet(lengthInchInput.value.trim());
+          } else if (unitMode === "mm") {
+            widthFeet = mmToFeet(widthMmInput.value.trim());
+            lengthFeet = mmToFeet(lengthMmInput.value.trim());
+          }
+
+          const quantityVal = quantityInput.value.trim();
+          const quantity = parseInt(quantityVal, 10);
+
+          if (
+            widthFeet === null ||
+            lengthFeet === null ||
+            quantityVal === "" ||
+            isNaN(quantity) ||
+            quantity <= 0 ||
+            widthFeet <= 0 ||
+            lengthFeet <= 0
+          ) {
+            valid = false;
+          } else {
+            totalArea += widthFeet * lengthFeet * quantity;
+          }
+        });
+        if (valid) {
+          totalAreaBox.textContent = `Total Area: ${totalArea.toFixed(2)} sq ft`;
+          totalAreaBox.classList.remove("text-red-600");
+          totalAreaBox.classList.add("text-green-700");
+        } else {
+          totalAreaBox.textContent = "Total Area: 0.00 sq ft";
+          totalAreaBox.classList.remove("text-green-700");
+          totalAreaBox.classList.add("text-red-600");
+        }
+      }
+
+      function updateSizesSummary() {
+        const sizeEntries = sizesContainer.querySelectorAll(".size-entry");
+        const unitMode = getCurrentUnitMode();
+        sizesSummaryBody.innerHTML = "";
+        sizeEntries.forEach((entry, idx) => {
+          const widthInput = entry.querySelector(".width-input");
+          const widthInchInput = entry.querySelector(".width-inch-input");
+          const widthMmInput = entry.querySelector(".width-mm-input");
+          const lengthInput = entry.querySelector(".length-input");
+          const lengthInchInput = entry.querySelector(".length-inch-input");
+          const lengthMmInput = entry.querySelector(".length-mm-input");
+          const quantityInput = entry.querySelector(".quantity-input");
+          const areaDiv = entry.querySelector(`[id^="area-"]`);
+          const typeSelect = entry.querySelector("select[name='type']");
+          const typeTextInput = entry.querySelector("input[name='typeText']");
+          const glazingSelect = entry.querySelector("select[name='glazing']");
+          const temperedSelect = entry.querySelector("select[name='tempered']");
+          const noteInput = entry.querySelector("input[name='note']");
+
+          let widthDisplay = "";
+          let lengthDisplay = "";
+
+          if (unitMode === "feet") {
+            widthDisplay = widthInput.value.trim() ? `${parseFloat(widthInput.value.trim()).toFixed(2)} ft` : "-";
+            lengthDisplay = lengthInput.value.trim() ? `${parseFloat(lengthInput.value.trim()).toFixed(2)} ft` : "-";
+          } else if (unitMode === "inch") {
+            widthDisplay = widthInchInput.value.trim() ? `${parseInt(widthInchInput.value.trim(),10)} in` : "-";
+            lengthDisplay = lengthInchInput.value.trim() ? `${parseInt(lengthInchInput.value.trim(),10)} in` : "-";
+          } else if (unitMode === "mm") {
+            widthDisplay = widthMmInput.value.trim() ? `${parseInt(widthMmInput.value.trim(),10)} mm` : "-";
+            lengthDisplay = lengthMmInput.value.trim() ? `${parseInt(lengthMmInput.value.trim(),10)} mm` : "-";
+          }
+
+          const quantity = quantityInput.value.trim() || "-";
+          const area = areaDiv.textContent || "0.00";
+          let type = "-";
+          if (typeSelect) {
+            if (typeSelect.value === "Other" && typeTextInput) {
+              type = typeTextInput.value.trim() || "-";
+            } else {
+              type = typeSelect.value || "-";
+            }
+          }
+          const glazing = glazingSelect ? (glazingSelect.value || "-") : "-";
+          const tempered = temperedSelect ? (temperedSelect.value || "-") : "-";
+          const note = noteInput ? noteInput.value.trim() || "-" : "-";
+
+          const tr = document.createElement("tr");
+          tr.className = "bg-white";
+
+          tr.innerHTML = `
+            <td class="px-6 py-3 border-b border-gray-300 font-semibold">${idx + 1}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${widthDisplay}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${lengthDisplay}</td>
+            <td class="px-6 py-3 border-b border-gray-300 text-center">${quantity}</td>
+            <td class="px-6 py-3 border-b border-gray-300 font-semibold">${area}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${type}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${glazing}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${tempered}</td>
+            <td class="px-6 py-3 border-b border-gray-300">${note}</td>
+          `;
+
+          sizesSummaryBody.appendChild(tr);
+        });
+      }
+
+      function generatePDF() {
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const margin = 40;
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const usableWidth = pageWidth - margin * 2;
+        const lineHeight = 18;
+        let y = margin;
+
+        const title = summaryNameInput.value.trim() || "Size Summary";
+        doc.setFontSize(20);
+        doc.setFont("helvetica", "bold");
+        doc.text(title, pageWidth / 2, y, { align: "center" });
+        y += 30;
+
+        // Table headers
+        const headers = ["#", "Width", "Length", "Qty", "Area (sq ft)", "Type", "Glazing", "Tempered", "Note"];
+        const colWidths = [30, 60, 60, 40, 70, 80, 80, 90, usableWidth - (30+60+60+40+70+80+80+90)];
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        let x = margin;
+        headers.forEach((header, i) => {
+          doc.text(header, x + 2, y);
+          x += colWidths[i];
+        });
+        y += lineHeight;
+
+        doc.setFont("helvetica", "normal");
+
+        const rows = [];
+        const trs = sizesSummaryBody.querySelectorAll("tr");
+        trs.forEach(tr => {
+          const cells = tr.querySelectorAll("td");
+          const row = [];
+          cells.forEach(td => {
+            row.push(td.textContent.trim());
+          });
+          rows.push(row);
+        });
+
+        rows.forEach((row, idx) => {
+          x = margin;
+          // Check for page break
+          if (y + lineHeight > doc.internal.pageSize.getHeight() - margin) {
+            doc.addPage();
+            y = margin;
+          }
+          row.forEach((cell, i) => {
+            // Wrap text if too long for last column (Note)
+            if (i === headers.length -1 && cell.length > 30) {
+              const splitText = doc.splitTextToSize(cell, colWidths[i] - 4);
+              doc.text(splitText, x + 2, y);
+              y += splitText.length * lineHeight;
+            } else {
+              doc.text(cell, x + 2, y);
+              if (i === headers.length -1) y += lineHeight;
+            }
+            x += colWidths[i];
+          });
+        });
+
+        // Add total area at bottom
+        y += 10;
+        if (y + lineHeight > doc.internal.pageSize.getHeight() - margin) {
+          doc.addPage();
+          y = margin;
+        }
+        doc.setFont("helvetica", "bold");
+        doc.text(totalAreaBox.textContent, margin, y);
+
+        doc.save(`${title.replace(/\s+/g, "_") || "size_summary"}.pdf`);
+      }
+
+      addSizeBtn.addEventListener("click", () => {
+        const newSizeInput = createSizeInput(sizeCount);
+        sizesContainer.appendChild(newSizeInput);
+        sizeCount++;
+        updateRemoveButtons();
+        updateInputMode(getCurrentUnitMode());
+        updateSizesSummary();
+        updateTotalArea();
+      });
+
+      savePdfBtn.addEventListener("click", () => {
+        updateAreas();
+        updateTotalArea();
+        updateSizesSummary();
+        generatePDF();
+      });
+
+      updateRemoveButtons();
+
+      function initFirstRow() {
+        const firstRow = sizesContainer.querySelector(".size-entry");
+        if (!firstRow) return;
+
+        const widthInput = firstRow.querySelector(".width-input");
+        const widthInchInput = firstRow.querySelector(".width-inch-input");
+        const widthMmInput = firstRow.querySelector(".width-mm-input");
+        const lengthInput = firstRow.querySelector(".length-input");
+        const lengthInchInput = firstRow.querySelector(".length-inch-input");
+        const lengthMmInput = firstRow.querySelector(".length-mm-input");
+        const quantityInput = firstRow.querySelector(".quantity-input");
+        const typeSelect = firstRow.querySelector("select[name='type']");
+        const typeTextInput = firstRow.querySelector("input[name='typeText']");
+        const glazingSelect = firstRow.querySelector("select[name='glazing']");
+        const temperedSelect = firstRow.querySelector("select[name='tempered']");
+        const noteInput = firstRow.querySelector("input[name='note']");
+
+        function firstRowUpdate() {
+          const unitMode = getCurrentUnitMode();
+
+          let widthFeet = null;
+          let lengthFeet = null;
+
+          if (unitMode === "feet") {
+            widthFeet = toFeet(widthInput.value.trim());
+            lengthFeet = toFeet(lengthInput.value.trim());
+          } else if (unitMode === "inch") {
+            widthFeet = inchToFeet(widthInchInput.value.trim());
+            lengthFeet = inchToFeet(lengthInchInput.value.trim());
+          } else if (unitMode === "mm") {
+            widthFeet = mmToFeet(widthMmInput.value.trim());
+            lengthFeet = mmToFeet(lengthMmInput.value.trim());
+          }
+
+          const quantityVal = quantityInput.value.trim();
+          const quantity = parseInt(quantityVal, 10);
+          const areaDiv = firstRow.querySelector(`[id^="area-"]`);
+          if (
+            widthFeet === null ||
+            lengthFeet === null ||
+            quantityVal === "" ||
+            isNaN(quantity) ||
+            quantity <= 0 ||
+            widthFeet <= 0 ||
+            lengthFeet <= 0
+          ) {
+            areaDiv.textContent = "0.00";
+          } else {
+            const area = widthFeet * lengthFeet * quantity;
+            areaDiv.textContent = area.toFixed(2);
+          }
+          updateTotalArea();
+          updateSizesSummary();
+        }
+
+        widthInput.addEventListener("input", firstRowUpdate);
+        widthInchInput.addEventListener("input", firstRowUpdate);
+        widthMmInput.addEventListener("input", firstRowUpdate);
+        lengthInput.addEventListener("input", firstRowUpdate);
+        lengthInchInput.addEventListener("input", firstRowUpdate);
+        lengthMmInput.addEventListener("input", firstRowUpdate);
+        quantityInput.addEventListener("input", firstRowUpdate);
+        typeSelect.addEventListener("change", () => {
+          if (typeSelect.value === "Other") {
+            typeTextInput.classList.remove("hidden");
+            typeTextInput.required = true;
+          } else {
+            typeTextInput.classList.add("hidden");
+            typeTextInput.required = false;
+            typeTextInput.value = "";
+          }
+          updateSizesSummary();
+        });
+        typeTextInput.addEventListener("input", () => {
+          updateSizesSummary();
+        });
+        glazingSelect.addEventListener("change", () => {
+          updateSizesSummary();
+        });
+        temperedSelect.addEventListener("change", () => {
+          updateSizesSummary();
+        });
+        noteInput.addEventListener("input", () => {
+          updateSizesSummary();
+        });
+      }
+
+      unitToggleRadios.forEach(radio => {
+        radio.addEventListener("change", () => {
+          updateInputMode(getCurrentUnitMode());
+          updateAreas();
+          updateSizesSummary();
+          updateTotalArea();
+        });
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        updateAreas();
+        updateTotalArea();
+        updateSizesSummary();
+      });
+
+      updateInputMode(getCurrentUnitMode());
+      initFirstRow();
+      updateSizesSummary();
+      updateTotalArea();
+    })();
+  </script>
+</body>
+</html>

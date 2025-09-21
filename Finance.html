@@ -1,0 +1,1062 @@
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <title>
+   Personal Finance Tracker with PDF Export and Date Filter
+  </title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+   body {
+      font-family: 'Inter', sans-serif;
+    }
+    .logo-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 25vh;
+    }
+    .logo-container img {
+      max-width: 300px;
+      object-fit: contain;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px 8px;
+    }
+    th {
+      background-color: #e0e7ff; /* Indigo-100 */
+      color: #3730a3; /* Indigo-700 */
+      font-weight: 600;
+      text-align: left;
+    }
+  </style>
+ </head>
+ <body class="bg-gray-50 min-h-screen flex flex-col">
+  <div class="logo-container">
+   <img src="https://uploads.onecompiler.io/43t7by7fv/43u5y4b8n/main-logo-BW%201.webp" width="300" alt="Black and white logo of Blooming Window with stylized window and leaf design"/>
+  </div>
+  <header class="bg-indigo-600 text-white p-4 shadow-md">
+   <h1 class="text-2xl font-semibold text-center">
+    Finance Tracker
+   </h1>
+  </header>
+  <main class="flex-grow container mx-auto p-4 max-w-5xl">
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Select or Add Client
+    </h2>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+     <select aria-label="Select client" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="client-select">
+     </select>
+     <button aria-label="Remove selected client" class="bg-red-600 hover:bg-red-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed" disabled id="remove-client-btn" type="button">
+      Remove Client
+     </button>
+     <input aria-label="New client name" autocomplete="off" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="new-client-name" placeholder="New client name" type="text"/>
+     <button aria-label="Add client" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="add-client-btn" type="button">
+      Add Client
+     </button>
+     <button aria-label="Export client data to PDF" class="bg-green-600 hover:bg-green-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed" disabled id="export-pdf-btn" type="button">
+      Export PDF
+     </button>
+    </div>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Change Watermark Text
+    </h2>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <input aria-label="Watermark text" autocomplete="off" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="watermark-text" placeholder="Enter watermark text" type="text" value="Blooming Window"/>
+      <button aria-label="Set watermark text" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="set-watermark-btn" type="button">
+        Set Watermark
+      </button>
+    </div>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Filter Client Data by Date for
+     <span class="font-semibold" id="current-client-name-filter">
+      No Client Selected
+     </span>
+    </h2>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
+     <label class="font-semibold text-indigo-700 whitespace-nowrap" for="client-filter-start-date">
+      Start Date:
+     </label>
+     <input class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40" id="client-filter-start-date" type="date"/>
+     <label class="font-semibold text-indigo-700 whitespace-nowrap" for="client-filter-end-date">
+      End Date:
+     </label>
+     <input class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40" id="client-filter-end-date" type="date"/>
+     <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="client-filter-date-btn" type="button">
+      Filter
+     </button>
+     <button class="bg-gray-400 hover:bg-gray-500 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="client-clear-filter-btn" type="button">
+      Clear Filter
+     </button>
+    </div>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Add Income for
+     <span class="font-semibold" id="current-client-name">
+      No Client Selected
+     </span>
+    </h2>
+    <form aria-label="Add income form" class="flex flex-col sm:flex-row sm:items-center gap-4" id="income-form">
+     <select aria-label="Income source" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="income-source-select">
+     </select>
+     <input aria-label="Income source (custom)" autocomplete="off" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 hidden" id="income-source" placeholder="Source (Client)" type="text"/>
+     <input aria-label="Income amount" autocomplete="off" class="w-32 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="income-amount" min="0.01" placeholder="Amount" required="" step="0.01" type="number"/>
+     <input aria-label="Income date" class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="income-date" required="" type="date"/>
+     <button aria-label="Add income" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition" type="submit">
+      Add Income
+     </button>
+    </form>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Add Expense for
+     <span class="font-semibold" id="current-client-name-expense">
+      No Client Selected
+     </span>
+    </h2>
+    <form aria-label="Add expense form" class="flex flex-col sm:flex-row sm:items-center gap-4" id="expense-form">
+     <input aria-label="Expense category" autocomplete="off" class="flex-grow border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="expense-category" placeholder="Category (Groceries)" required="" type="text"/>
+     <input aria-label="Expense amount" autocomplete="off" class="w-32 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="expense-amount" min="0.01" placeholder="Amount" required="" step="0.01" type="number"/>
+     <input aria-label="Expense date" class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="expense-date" required="" type="date"/>
+     <button aria-label="Add expense" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition" type="submit">
+      Add Expense
+     </button>
+    </form>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Amount to Collect for
+     <span class="font-semibold" id="current-client-name-collect">
+      No Client Selected
+     </span>
+    </h2>
+    <form aria-label="Amount to collect form" class="flex flex-col sm:flex-row sm:items-center gap-4" id="collect-form">
+     <input aria-label="Amount to collect" autocomplete="off" class="w-40 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" id="collect-amount" min="0" placeholder="Amount to collect" step="0.01" type="number"/>
+     <button aria-label="Set amount to collect" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition" type="submit">
+      Set Amount
+     </button>
+    </form>
+    <p class="mt-4 text-indigo-700 font-semibold text-lg">
+      Current Amount to Collect: <span id="current-collect-amount">0.00</span>
+    </p>
+    <p class="mt-2 font-semibold text-lg" id="collect-status"></p>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Summary for
+     <span class="font-semibold" id="current-client-name-summary">
+      No Client Selected
+     </span>
+    </h2>
+    <div class="mb-6">
+      <h3 class="text-lg font-semibold text-indigo-700 mb-2">Income Summary by Source</h3>
+      <ul id="income-summary-list" class="list-disc list-inside text-indigo-800 max-h-48 overflow-y-auto border border-gray-300 rounded p-4 bg-green-50"></ul>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+     <div class="bg-green-100 rounded p-4">
+      <p class="text-sm font-medium text-green-700">
+       Total Income
+      </p>
+      <p class="text-2xl font-bold text-green-900" id="total-income">
+       0.00
+      </p>
+     </div>
+     <div class="bg-red-100 rounded p-4">
+      <p class="text-sm font-medium text-red-700">
+       Total Expenses
+      </p>
+      <p class="text-2xl font-bold text-red-900" id="total-expenses">
+       0.00
+      </p>
+     </div>
+     <div class="bg-indigo-100 rounded p-4">
+      <p class="text-sm font-medium text-indigo-700">
+       Profit
+      </p>
+      <p class="text-2xl font-bold text-indigo-900" id="balance-left">
+       0.00
+      </p>
+     </div>
+    </div>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Income Records for
+     <span class="font-semibold" id="current-client-name-income-list">
+      No Client Selected
+     </span>
+    </h2>
+    <ul aria-label="Income records list" class="divide-y divide-gray-200 max-h-64 overflow-y-auto" id="income-list">
+    </ul>
+   </section>
+   <section class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Expense Records for
+     <span class="font-semibold" id="current-client-name-expense-list">
+      No Client Selected
+     </span>
+    </h2>
+    <ul aria-label="Expense records list" class="divide-y divide-gray-200 max-h-64 overflow-y-auto" id="expense-list">
+    </ul>
+   </section>
+   <section class="bg-indigo-50 rounded-lg shadow p-6 mb-8">
+    <h2 class="text-xl font-semibold mb-4 text-indigo-700">
+     Overall Summary (All Clients)
+    </h2>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+     <label class="font-semibold text-indigo-700 whitespace-nowrap" for="filter-start-date">
+      Start Date:
+     </label>
+     <input class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40" id="filter-start-date" type="date"/>
+     <label class="font-semibold text-indigo-700 whitespace-nowrap" for="filter-end-date">
+      End Date:
+     </label>
+     <input class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-40" id="filter-end-date" type="date"/>
+     <button class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="filter-date-btn" type="button">
+      Filter
+     </button>
+     <button class="bg-gray-400 hover:bg-gray-500 text-white font-semibold rounded px-5 py-2 transition whitespace-nowrap" id="clear-filter-btn" type="button">
+      Clear Filter
+     </button>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+     <div class="bg-green-200 rounded p-4">
+      <p class="text-sm font-medium text-green-800">
+       Total Income
+      </p>
+      <p class="text-2xl font-bold text-green-900" id="overall-total-income">
+       0.00
+      </p>
+     </div>
+     <div class="bg-red-200 rounded p-4">
+      <p class="text-sm font-medium text-red-800">
+       Total Expenses
+      </p>
+      <p class="text-2xl font-bold text-red-900" id="overall-total-expenses">
+       0.00
+      </p>
+     </div>
+     <div class="bg-indigo-200 rounded p-4">
+      <p class="text-sm font-medium text-indigo-800">
+       Overall Profit
+      </p>
+      <p class="text-2xl font-bold text-indigo-900" id="overall-balance-left">
+       0.00
+      </p>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer class="bg-indigo-600 text-white p-4 text-center text-sm">
+   © 2025 Blooming Window
+  </footer>
+  <script>
+   const { jsPDF } = window.jspdf;
+
+    const STORAGE_KEY = 'financeTrackerClients';
+    const STORAGE_COLLECT_KEY = 'financeTrackerCollectAmounts';
+
+    const clientSelect = document.getElementById('client-select');
+    const addClientBtn = document.getElementById('add-client-btn');
+    const newClientNameInput = document.getElementById('new-client-name');
+    const exportPdfBtn = document.getElementById('export-pdf-btn');
+    const removeClientBtn = document.getElementById('remove-client-btn');
+    const incomeForm = document.getElementById('income-form');
+    const expenseForm = document.getElementById('expense-form');
+    const collectForm = document.getElementById('collect-form');
+    const incomeList = document.getElementById('income-list');
+    const expenseList = document.getElementById('expense-list');
+    const totalIncomeEl = document.getElementById('total-income');
+    const totalExpensesEl = document.getElementById('total-expenses');
+    const balanceLeftEl = document.getElementById('balance-left');
+
+    const overallTotalIncomeEl = document.getElementById('overall-total-income');
+    const overallTotalExpensesEl = document.getElementById('overall-total-expenses');
+    const overallBalanceLeftEl = document.getElementById('overall-balance-left');
+
+    const incomeSummaryList = document.getElementById('income-summary-list');
+
+    const currentClientNameEls = [
+      document.getElementById('current-client-name'),
+      document.getElementById('current-client-name-expense'),
+      document.getElementById('current-client-name-summary'),
+      document.getElementById('current-client-name-income-list'),
+      document.getElementById('current-client-name-expense-list'),
+      document.getElementById('current-client-name-collect'),
+      document.getElementById('current-client-name-filter'),
+    ];
+
+    const filterStartDateInput = document.getElementById('filter-start-date');
+    const filterEndDateInput = document.getElementById('filter-end-date');
+    const filterDateBtn = document.getElementById('filter-date-btn');
+    const clearFilterBtn = document.getElementById('clear-filter-btn');
+
+    const incomeSourceSelect = document.getElementById('income-source-select');
+    const incomeSourceInput = document.getElementById('income-source');
+    const collectAmountInput = document.getElementById('collect-amount');
+    const currentCollectAmountEl = document.getElementById('current-collect-amount');
+    const collectStatusEl = document.getElementById('collect-status');
+
+    const clientFilterStartDateInput = document.getElementById('client-filter-start-date');
+    const clientFilterEndDateInput = document.getElementById('client-filter-end-date');
+    const clientFilterDateBtn = document.getElementById('client-filter-date-btn');
+    const clientClearFilterBtn = document.getElementById('client-clear-filter-btn');
+
+    const watermarkTextInput = document.getElementById('watermark-text');
+    const setWatermarkBtn = document.getElementById('set-watermark-btn');
+
+    let clients = {};
+    let currentClient = null;
+    let collectAmounts = {};
+
+    // Date filter range for overall summary
+    let filterStartDate = null;
+    let filterEndDate = null;
+
+    // Date filter range for client data
+    let clientFilterStartDate = null;
+    let clientFilterEndDate = null;
+
+    // Watermark text default
+    let watermarkText = watermarkTextInput.value || "Blooming Window";
+
+    function loadClients() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          clients = JSON.parse(saved);
+          if (typeof clients !== 'object' || clients === null) {
+            clients = {};
+          }
+        } catch {
+          clients = {};
+        }
+      }
+    }
+
+    function saveClients() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+    }
+
+    function loadCollectAmounts() {
+      const saved = localStorage.getItem(STORAGE_COLLECT_KEY);
+      if (saved) {
+        try {
+          collectAmounts = JSON.parse(saved);
+          if (typeof collectAmounts !== 'object' || collectAmounts === null) {
+            collectAmounts = {};
+          }
+        } catch {
+          collectAmounts = {};
+        }
+      }
+    }
+
+    function saveCollectAmounts() {
+      localStorage.setItem(STORAGE_COLLECT_KEY, JSON.stringify(collectAmounts));
+    }
+
+    function formatCurrency(amount) {
+      return '' + amount.toFixed(2);
+    }
+
+    function updateClientNameDisplays() {
+      const displayName = currentClient || 'No Client Selected';
+      currentClientNameEls.forEach(el => {
+        el.textContent = displayName;
+      });
+      exportPdfBtn.disabled = !currentClient;
+      removeClientBtn.disabled = !currentClient;
+      updateCollectAmountDisplay();
+      updateCollectStatus();
+    }
+
+    function filterClientRecords() {
+      if (!currentClient || !clients[currentClient]) return { incomes: [], expenses: [] };
+      const incomes = clients[currentClient].incomes.filter(i => {
+        if (clientFilterStartDate && i.date < clientFilterStartDate) return false;
+        if (clientFilterEndDate && i.date > clientFilterEndDate) return false;
+        return true;
+      });
+      const expenses = clients[currentClient].expenses.filter(e => {
+        if (clientFilterStartDate && e.date < clientFilterStartDate) return false;
+        if (clientFilterEndDate && e.date > clientFilterEndDate) return false;
+        return true;
+      });
+      return { incomes, expenses };
+    }
+
+    function updateSummary() {
+      if (!currentClient || !clients[currentClient]) {
+        totalIncomeEl.textContent = '0.00';
+        totalExpensesEl.textContent = '0.00';
+        balanceLeftEl.textContent = '0.00';
+        incomeSummaryList.innerHTML = '';
+        return;
+      }
+      const { incomes, expenses } = filterClientRecords();
+      const totalIncome = incomes.reduce((sum, item) => sum + item.amount, 0);
+      const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+      const balance = totalIncome - totalExpenses;
+
+      totalIncomeEl.textContent = formatCurrency(totalIncome);
+      totalExpensesEl.textContent = formatCurrency(totalExpenses);
+      balanceLeftEl.textContent = formatCurrency(balance);
+
+      // Build summary by source
+      const summaryMap = {};
+      incomes.forEach(({ source, amount }) => {
+        if (!summaryMap[source]) summaryMap[source] = 0;
+        summaryMap[source] += amount;
+      });
+
+      incomeSummaryList.innerHTML = '';
+      if (Object.keys(summaryMap).length === 0) {
+        const li = document.createElement('li');
+        li.textContent = 'No income records.';
+        incomeSummaryList.appendChild(li);
+      } else {
+        Object.entries(summaryMap).forEach(([source, amount]) => {
+          const li = document.createElement('li');
+          li.textContent = `${source}: ${formatCurrency(amount)}`;
+          incomeSummaryList.appendChild(li);
+        });
+      }
+
+      updateCollectStatus();
+    }
+
+    function renderIncomes() {
+      incomeList.innerHTML = '';
+      if (!currentClient || !clients[currentClient]) return;
+      const { incomes } = filterClientRecords();
+      incomes.forEach((income, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between items-center py-2';
+        li.innerHTML = `
+          <div>
+            <p class="font-semibold text-indigo-800">${income.source}</p>
+            <p class="text-sm text-gray-600">${formatCurrency(income.amount)} - ${income.date}</p>
+          </div>
+          <button aria-label="Delete income" data-index="${index}" class="text-red-600 hover:text-red-800">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        `;
+        incomeList.appendChild(li);
+      });
+    }
+
+    function renderExpenses() {
+      expenseList.innerHTML = '';
+      if (!currentClient || !clients[currentClient]) return;
+      const { expenses } = filterClientRecords();
+      expenses.forEach((expense, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex justify-between items-center py-2';
+        li.innerHTML = `
+          <div>
+            <p class="font-semibold text-indigo-800">${expense.category}</p>
+            <p class="text-sm text-gray-600">${formatCurrency(expense.amount)} - ${expense.date}</p>
+          </div>
+          <button aria-label="Delete expense" data-index="${index}" class="text-red-600 hover:text-red-800">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+        `;
+        expenseList.appendChild(li);
+      });
+    }
+
+    function updateOverallSummary() {
+      let overallIncome = 0;
+      let overallExpenses = 0;
+      for (const clientName in clients) {
+        if (clients.hasOwnProperty(clientName)) {
+          const incomes = clients[clientName].incomes;
+          const expenses = clients[clientName].expenses;
+
+          // Filter incomes by date if filter is set
+          const filteredIncomes = incomes.filter(i => {
+            if (filterStartDate && i.date < filterStartDate) return false;
+            if (filterEndDate && i.date > filterEndDate) return false;
+            return true;
+          });
+          // Filter expenses by date if filter is set
+          const filteredExpenses = expenses.filter(e => {
+            if (filterStartDate && e.date < filterStartDate) return false;
+            if (filterEndDate && e.date > filterEndDate) return false;
+            return true;
+          });
+
+          overallIncome += filteredIncomes.reduce((sum, item) => sum + item.amount, 0);
+          overallExpenses += filteredExpenses.reduce((sum, item) => sum + item.amount, 0);
+        }
+      }
+      const overallBalance = overallIncome - overallExpenses;
+      overallTotalIncomeEl.textContent = formatCurrency(overallIncome);
+      overallTotalExpensesEl.textContent = formatCurrency(overallExpenses);
+      overallBalanceLeftEl.textContent = formatCurrency(overallBalance);
+    }
+
+    function updateCollectAmountDisplay() {
+      if (currentClient && collectAmounts[currentClient] !== undefined) {
+        currentCollectAmountEl.textContent = formatCurrency(collectAmounts[currentClient]);
+      } else {
+        currentCollectAmountEl.textContent = '0.00';
+      }
+    }
+
+    function updateCollectStatus() {
+      if (!currentClient || !clients[currentClient]) {
+        collectStatusEl.textContent = '';
+        return;
+      }
+      const totalIncome = clients[currentClient].incomes.reduce((sum, item) => sum + item.amount, 0);
+      const collectAmount = collectAmounts[currentClient] || 0;
+      const diff = totalIncome - collectAmount;
+
+      if (collectAmount === 0) {
+        collectStatusEl.textContent = '';
+        return;
+      }
+
+      if (diff === 0) {
+        collectStatusEl.textContent = "Collected amount matches the income.";
+        collectStatusEl.className = "mt-2 font-semibold text-lg text-green-700";
+      } else if (diff > 0) {
+        collectStatusEl.textContent = `Over collected by ${formatCurrency(diff)}.`;
+        collectStatusEl.className = "mt-2 font-semibold text-lg text-green-700";
+      } else {
+        collectStatusEl.textContent = `Balance to collect ${formatCurrency(-diff)}.`;
+        collectStatusEl.className = "mt-2 font-semibold text-lg text-red-700";
+      }
+    }
+
+    function refreshUI() {
+      updateClientNameDisplays();
+      updateSummary();
+      renderIncomes();
+      renderExpenses();
+      updateOverallSummary();
+      populateIncomeSourceSelect();
+    }
+
+    function populateClientSelect() {
+      clientSelect.innerHTML = '';
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = '-- Select Client --';
+      clientSelect.appendChild(placeholderOption);
+
+      Object.keys(clients).forEach(clientName => {
+        const option = document.createElement('option');
+        option.value = clientName;
+        option.textContent = clientName;
+        clientSelect.appendChild(option);
+      });
+
+      if (currentClient && clients[currentClient]) {
+        clientSelect.value = currentClient;
+      } else {
+        clientSelect.value = '';
+        currentClient = null;
+      }
+      refreshUI();
+    }
+
+    function populateIncomeSourceSelect() {
+      // Save current selection to restore after repopulate
+      const currentSelection = incomeSourceSelect.value;
+      incomeSourceSelect.innerHTML = '';
+
+      const placeholderOption = document.createElement('option');
+      placeholderOption.value = '';
+      placeholderOption.textContent = '-- Select Source --';
+      incomeSourceSelect.appendChild(placeholderOption);
+
+      Object.keys(clients).forEach(clientName => {
+        const option = document.createElement('option');
+        option.value = clientName;
+        option.textContent = clientName;
+        incomeSourceSelect.appendChild(option);
+      });
+
+      const customOption = document.createElement('option');
+      customOption.value = 'custom';
+      customOption.textContent = 'Other (Enter manually)';
+      incomeSourceSelect.appendChild(customOption);
+
+      if (currentSelection && [...incomeSourceSelect.options].some(opt => opt.value === currentSelection)) {
+        incomeSourceSelect.value = currentSelection;
+      } else {
+        incomeSourceSelect.value = '';
+        incomeSourceInput.value = '';
+        incomeSourceInput.classList.add('hidden');
+      }
+    }
+
+    incomeSourceSelect.addEventListener('change', () => {
+      if (incomeSourceSelect.value === 'custom') {
+        incomeSourceInput.classList.remove('hidden');
+        incomeSourceInput.focus();
+      } else {
+        incomeSourceInput.classList.add('hidden');
+        incomeSourceInput.value = '';
+      }
+    });
+
+    addClientBtn.addEventListener("click", () => {
+      const newClientName = newClientNameInput.value.trim();
+      if (!newClientName) {
+        alert("Please enter a client name.");
+        return;
+      }
+      if (clients.hasOwnProperty(newClientName)) {
+        alert("Client already exists.");
+        return;
+      }
+      clients[newClientName] = { incomes: [], expenses: [] };
+      currentClient = newClientName;
+      newClientNameInput.value = "";
+      saveClients();
+      populateClientSelect();
+      populateIncomeSourceSelect();
+    });
+
+    removeClientBtn.addEventListener("click", () => {
+      if (!currentClient) {
+        alert("No client selected to remove.");
+        return;
+      }
+      if (!clients[currentClient]) {
+        alert("Selected client does not exist.");
+        return;
+      }
+      if (!confirm(`Are you sure you want to remove client "${currentClient}" and all their data? This action cannot be undone.`)) {
+        return;
+      }
+      delete clients[currentClient];
+      delete collectAmounts[currentClient];
+      saveClients();
+      saveCollectAmounts();
+      currentClient = null;
+      clientFilterStartDate = null;
+      clientFilterEndDate = null;
+      clientFilterStartDateInput.value = '';
+      clientFilterEndDateInput.value = '';
+      populateClientSelect();
+      populateIncomeSourceSelect();
+    });
+
+    clientSelect.addEventListener("change", () => {
+      const selected = clientSelect.value;
+      if (selected && clients.hasOwnProperty(selected)) {
+        currentClient = selected;
+      } else {
+        currentClient = null;
+      }
+      clientFilterStartDate = null;
+      clientFilterEndDate = null;
+      clientFilterStartDateInput.value = '';
+      clientFilterEndDateInput.value = '';
+      refreshUI();
+    });
+
+    incomeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentClient) {
+        alert("Please select or add a client first.");
+        return;
+      }
+      let source = '';
+      if (incomeSourceSelect.value === 'custom') {
+        source = incomeSourceInput.value.trim();
+        if (!source) {
+          alert("Please enter a source for the income.");
+          return;
+        }
+      } else {
+        source = incomeSourceSelect.value;
+        if (!source) {
+          alert("Please select a source for the income.");
+          return;
+        }
+      }
+      const amount = parseFloat(document.getElementById("income-amount").value);
+      const date = document.getElementById("income-date").value;
+      if (!date) {
+        alert("Please select a date for the income.");
+        return;
+      }
+      if (source && amount > 0) {
+        clients[currentClient].incomes.push({ source, amount, date });
+        saveClients();
+        renderIncomes();
+        updateSummary();
+        updateOverallSummary();
+        incomeForm.reset();
+        incomeSourceInput.classList.add('hidden');
+      }
+    });
+
+    expenseForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentClient) {
+        alert("Please select or add a client first.");
+        return;
+      }
+      const category = document.getElementById("expense-category").value.trim();
+      const amount = parseFloat(document.getElementById("expense-amount").value);
+      const date = document.getElementById("expense-date").value;
+      if (!date) {
+        alert("Please select a date for the expense.");
+        return;
+      }
+      if (category && amount > 0) {
+        clients[currentClient].expenses.push({ category, amount, date });
+        saveClients();
+        renderExpenses();
+        updateSummary();
+        updateOverallSummary();
+        expenseForm.reset();
+      }
+    });
+
+    collectForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!currentClient) {
+        alert("Please select or add a client first.");
+        return;
+      }
+      const amount = parseFloat(collectAmountInput.value);
+      if (isNaN(amount) || amount < 0) {
+        alert("Please enter a valid amount to collect.");
+        return;
+      }
+      collectAmounts[currentClient] = amount;
+      saveCollectAmounts();
+      updateCollectAmountDisplay();
+      updateCollectStatus();
+      collectAmountInput.value = '';
+    });
+
+    incomeList.addEventListener("click", (e) => {
+      if (e.target.closest("button")) {
+        const btn = e.target.closest("button");
+        const index = parseInt(btn.getAttribute("data-index"));
+        if (!isNaN(index) && currentClient && clients[currentClient]) {
+          // Remove from filtered list index, so map to actual index in full array
+          const { incomes } = filterClientRecords();
+          const incomeToRemove = incomes[index];
+          if (!incomeToRemove) return;
+          const fullIndex = clients[currentClient].incomes.findIndex(i => i === incomeToRemove);
+          if (fullIndex !== -1) {
+            clients[currentClient].incomes.splice(fullIndex, 1);
+            saveClients();
+            renderIncomes();
+            updateSummary();
+            updateOverallSummary();
+          }
+        }
+      }
+    });
+
+    expenseList.addEventListener("click", (e) => {
+      if (e.target.closest("button")) {
+        const btn = e.target.closest("button");
+        const index = parseInt(btn.getAttribute("data-index"));
+        if (!isNaN(index) && currentClient && clients[currentClient]) {
+          const { expenses } = filterClientRecords();
+          const expenseToRemove = expenses[index];
+          if (!expenseToRemove) return;
+          const fullIndex = clients[currentClient].expenses.findIndex(e => e === expenseToRemove);
+          if (fullIndex !== -1) {
+            clients[currentClient].expenses.splice(fullIndex, 1);
+            saveClients();
+            renderExpenses();
+            updateSummary();
+            updateOverallSummary();
+          }
+        }
+      }
+    });
+
+    clientFilterDateBtn.addEventListener("click", () => {
+      const start = clientFilterStartDateInput.value;
+      const end = clientFilterEndDateInput.value;
+      if (start && end && start > end) {
+        alert("Start date cannot be after end date.");
+        return;
+      }
+      clientFilterStartDate = start || null;
+      clientFilterEndDate = end || null;
+      updateSummary();
+      renderIncomes();
+      renderExpenses();
+    });
+
+    clientClearFilterBtn.addEventListener("click", () => {
+      clientFilterStartDateInput.value = '';
+      clientFilterEndDateInput.value = '';
+      clientFilterStartDate = null;
+      clientFilterEndDate = null;
+      updateSummary();
+      renderIncomes();
+      renderExpenses();
+    });
+
+    filterDateBtn.addEventListener("click", () => {
+      const start = filterStartDateInput.value;
+      const end = filterEndDateInput.value;
+      if (start && end && start > end) {
+        alert("Start date cannot be after end date.");
+        return;
+      }
+      filterStartDate = start || null;
+      filterEndDate = end || null;
+      updateOverallSummary();
+    });
+
+    clearFilterBtn.addEventListener("click", () => {
+      filterStartDateInput.value = '';
+      filterEndDateInput.value = '';
+      filterStartDate = null;
+      filterEndDate = null;
+      updateOverallSummary();
+    });
+
+    setWatermarkBtn.addEventListener("click", () => {
+      const text = watermarkTextInput.value.trim();
+      if (text.length === 0) {
+        alert("Watermark text cannot be empty.");
+        return;
+      }
+      watermarkText = text;
+      alert(`Watermark text set to: "${watermarkText}"`);
+    });
+
+    exportPdfBtn.addEventListener("click", () => {
+      if (!currentClient || !clients[currentClient]) {
+        alert("Please select a client to export.");
+        return;
+      }
+      const doc = new jsPDF();
+
+      const marginLeft = 15;
+      let y = 15;
+      const lineHeight = 8;
+
+      function addWatermark(doc) {
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        doc.setTextColor(200, 200, 200); // lighter gray
+        doc.setFontSize(60);
+        doc.setFont("helvetica", "bold");
+        doc.text(watermarkText, pageWidth / 2, pageHeight / 2, {
+          align: "center",
+          angle: 45,
+        });
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "normal");
+      }
+
+      addWatermark(doc);
+
+      doc.setFontSize(20);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Client: ${currentClient}`, marginLeft, y);
+      y += lineHeight * 2;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(18);
+      doc.text(`Client Report`, marginLeft, y);
+      y += lineHeight * 1.5;
+
+      // Income Details Table
+      const { incomes, expenses } = filterClientRecords();
+
+      doc.setFontSize(14);
+      doc.text("Income Records:", marginLeft, y);
+      y += lineHeight;
+
+      if (incomes.length === 0) {
+        doc.setFontSize(12);
+        doc.text("No income records.", marginLeft + 5, y);
+        y += lineHeight;
+      } else {
+        // Table headers
+        const col1 = marginLeft + 5;
+        const col2 = marginLeft + 80;
+        const col3 = marginLeft + 130;
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'bold');
+        doc.text("Source", col1, y);
+        doc.text("Amount", col2, y);
+        doc.text("Date", col3, y);
+        y += lineHeight;
+        doc.setFont(undefined, 'normal');
+
+        incomes.forEach((income) => {
+          if (y > 280) {
+            doc.addPage();
+            addWatermark(doc);
+            y = 15;
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text("Source", col1, y);
+            doc.text("Amount", col2, y);
+            doc.text("Date", col3, y);
+            y += lineHeight;
+            doc.setFont(undefined, 'normal');
+          }
+          doc.text(income.source, col1, y);
+          doc.text(formatCurrency(income.amount), col2, y);
+          doc.text(income.date, col3, y);
+          y += lineHeight;
+        });
+      }
+      y += lineHeight;
+
+      // Expense Details Table
+      doc.setFontSize(14);
+      doc.text("Expense Records:", marginLeft, y);
+      y += lineHeight;
+
+      if (expenses.length === 0) {
+        doc.setFontSize(12);
+        doc.text("No expense records.", marginLeft + 5, y);
+        y += lineHeight;
+      } else {
+        // Table headers
+        const col1 = marginLeft + 5;
+        const col2 = marginLeft + 80;
+        const col3 = marginLeft + 130;
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'bold');
+        doc.text("Category", col1, y);
+        doc.text("Amount", col2, y);
+        doc.text("Date", col3, y);
+        y += lineHeight;
+        doc.setFont(undefined, 'normal');
+
+        expenses.forEach((expense) => {
+          if (y > 280) {
+            doc.addPage();
+            addWatermark(doc);
+            y = 15;
+            doc.setFontSize(12);
+            doc.setFont(undefined, 'bold');
+            doc.text("Category", col1, y);
+            doc.text("Amount", col2, y);
+            doc.text("Date", col3, y);
+            y += lineHeight;
+            doc.setFont(undefined, 'normal');
+          }
+          doc.text(expense.category, col1, y);
+          doc.text(formatCurrency(expense.amount), col2, y);
+          doc.text(expense.date, col3, y);
+          y += lineHeight;
+        });
+      }
+      y += lineHeight;
+
+      // Summary by source
+      const totalIncome = incomes.reduce((sum, item) => sum + item.amount, 0);
+      const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+      const balance = totalIncome - totalExpenses;
+
+      const summaryMap = {};
+      incomes.forEach(({ source, amount }) => {
+        if (!summaryMap[source]) summaryMap[source] = 0;
+        summaryMap[source] += amount;
+      });
+
+      doc.setFontSize(14);
+      doc.text("Income Summary by Source:", marginLeft, y);
+      y += lineHeight;
+
+      if (Object.keys(summaryMap).length === 0) {
+        doc.setFontSize(12);
+        doc.text("No income records.", marginLeft + 5, y);
+        y += lineHeight;
+      } else {
+        doc.setFontSize(12);
+        for (const [source, amount] of Object.entries(summaryMap)) {
+          if (y > 280) {
+            doc.addPage();
+            addWatermark(doc);
+            y = 15;
+          }
+          doc.text(`${source}: ${formatCurrency(amount)}`, marginLeft + 5, y);
+          y += lineHeight;
+        }
+      }
+      y += lineHeight;
+
+      // Summary
+      doc.setFontSize(14);
+      doc.text("Summary:", marginLeft, y);
+      y += lineHeight;
+
+      doc.setFontSize(12);
+      doc.text(`Total Income: ${formatCurrency(totalIncome)}`, marginLeft + 5, y);
+      y += lineHeight;
+      doc.text(`Total Expenses: ${formatCurrency(totalExpenses)}`, marginLeft + 5, y);
+      y += lineHeight;
+      doc.text(`Profit: ${formatCurrency(balance)}`, marginLeft + 5, y);
+      y += lineHeight;
+
+      // Amount to Collect
+      const collectAmount = collectAmounts[currentClient] || 0;
+      const diff = totalIncome - collectAmount;
+      doc.setFontSize(14);
+      doc.text("Amount to Collect:", marginLeft, y);
+      y += lineHeight;
+      doc.setFontSize(12);
+      doc.text(`${formatCurrency(collectAmount)}`, marginLeft + 5, y);
+      y += lineHeight;
+
+      if (collectAmount > 0) {
+        if (diff === 0) {
+          doc.setTextColor(0, 128, 0); // green
+          doc.text("Collected amount matches the income.", marginLeft + 5, y);
+        } else if (diff > 0) {
+          doc.setTextColor(0, 128, 0); // green
+          doc.text(`Over collected by ${formatCurrency(diff)}.`, marginLeft + 5, y);
+        } else {
+          doc.setTextColor(255, 0, 0); // red
+          doc.text(`Balance to collect ${formatCurrency(-diff)}.`, marginLeft + 5, y);
+        }
+        doc.setTextColor(0, 0, 0);
+      }
+      y += lineHeight * 1.5;
+
+      // Add copyright at bottom of last page
+      const pageHeight = doc.internal.pageSize.getHeight();
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text("© 2025 Blooming Window", doc.internal.pageSize.getWidth() / 2, pageHeight - 10, { align: "center" });
+
+      doc.save(`${currentClient}_Finance_Report.pdf`);
+    });
+
+    // Initialize app
+    loadClients();
+    loadCollectAmounts();
+    populateClientSelect();
+  </script>
+ </body>
+</html>

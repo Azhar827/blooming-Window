@@ -1,0 +1,671 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monthly Attendance Tracker with Salary, Claim Deduction, and Advance Money</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+  />
+  <style>
+    /* Custom scrollbar for attendance grid */
+    .scrollbar-thin::-webkit-scrollbar {
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: #3b82f6;
+      border-radius: 10px;
+    }
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center p-4">
+  <h1 class="text-3xl font-bold mb-6 text-blue-700 text-center">Monthly Attendance Tracker</h1>
+
+  <div class="w-full max-w-[1280px] bg-white rounded-lg shadow p-6">
+    <form id="settingsForm" class="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-6 gap-4">
+      <div class="flex flex-col w-full sm:w-1/4">
+        <label for="workerName" class="block text-gray-700 font-semibold mb-1">Worker Name</label>
+        <input
+          type="text"
+          id="workerName"
+          placeholder="Enter worker's full name"
+          class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          autocomplete="off"
+          required
+        />
+      </div>
+      <div class="flex flex-col w-full sm:w-1/4">
+        <label for="month" class="block text-gray-700 font-semibold mb-1">Select Month & Year</label>
+        <input
+          type="month"
+          id="month"
+          class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value=""
+          required
+        />
+      </div>
+      <div class="flex items-center gap-4">
+        <button
+          type="submit"
+          class="mt-2 sm:mt-0 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded flex items-center justify-center gap-2"
+        >
+          <i class="fas fa-check-circle"></i> Load Attendance
+        </button>
+        <button
+          type="button"
+          id="saveBtn"
+          class="mt-2 sm:mt-0 bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded flex items-center justify-center gap-2 disabled:opacity-50"
+          disabled
+        >
+          <i class="fas fa-save"></i> Save Attendance
+        </button>
+      </div>
+    </form>
+
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
+      <h2 id="attendanceTitle" class="text-xl font-semibold text-gray-800 text-center sm:text-left"></h2>
+      <button
+        id="resetBtn"
+        class="bg-red-500 hover:bg-red-600 text-white font-semibold px-4 py-2 rounded flex items-center gap-2 disabled:opacity-50"
+        disabled
+      >
+        <i class="fas fa-undo-alt"></i> Reset Attendance
+      </button>
+    </div>
+
+    <div class="overflow-x-auto scrollbar-thin">
+      <table class="w-full border-collapse border border-gray-300 text-center min-w-[1080px]">
+        <thead class="bg-blue-100 text-blue-800 font-semibold sticky top-0 z-10">
+          <tr>
+            <th class="border border-gray-300 px-3 py-2 w-12">Day</th>
+            <th class="border border-gray-300 px-3 py-2 w-24">Date</th>
+            <th class="border border-gray-300 px-3 py-2 w-32">Attendance</th>
+            <th class="border border-gray-300 px-3 py-2 w-36">Working Hours (hours)</th>
+            <th class="border border-gray-300 px-3 py-2 w-32">Late (hours)</th>
+            <th class="border border-gray-300 px-3 py-2 w-32">Early Leave (hours)</th>
+            <th class="border border-gray-300 px-3 py-2 w-32">Overtime (hours)</th>
+            <th class="border border-gray-300 px-3 py-2 w-32">Claim (currency)</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceBody" class="select-none"></tbody>
+        <tfoot class="bg-blue-50 font-semibold text-blue-900 sticky bottom-0 z-10">
+          <tr>
+            <td class="border border-gray-300 px-3 py-2" colspan="2">Totals</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalPresent">0</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalWorkingHours">0</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalLate">0</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalEarlyLeave">0</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalOvertime">0</td>
+            <td class="border border-gray-300 px-3 py-2" id="totalClaim">0.00</td>
+          </tr>
+          <tr class="bg-blue-100 font-semibold text-blue-900 sticky bottom-0 z-10">
+            <td class="border border-gray-300 px-3 py-2" colspan="3">Adjusted Working Hours (Working Hours - Late - Early Leave)</td>
+            <td class="border border-gray-300 px-3 py-2" id="adjustedWorkingHours" colspan="5">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div id="totalAdjustedPlusOvertimeBox" class="mt-6 w-full max-w-3xl bg-blue-100 border border-blue-300 rounded p-4 text-blue-900 font-semibold text-lg shadow">
+      Total Adjusted Working Hours + Overtime: 0 hours
+    </div>
+
+    <div id="totalDaysBox" class="mt-4 w-full max-w-3xl bg-green-100 border border-green-300 rounded p-4 text-green-900 font-semibold text-lg shadow">
+      Days (Total Adjusted Working Hours + Overtime ÷ 10): 0
+    </div>
+
+    <div class="mt-6 w-full max-w-3xl bg-yellow-100 border border-yellow-300 rounded p-4 text-yellow-900 font-semibold text-lg shadow">
+      <label for="salaryInput" class="block mb-2">Enter Monthly Salary:</label>
+      <input
+        type="number"
+        id="salaryInput"
+        min="0"
+        step="0.01"
+        placeholder="Enter salary amount"
+        class="w-full px-3 py-2 rounded border border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 text-yellow-900 font-semibold"
+      />
+    </div>
+
+    <div class="mt-4 w-full max-w-3xl bg-indigo-100 border border-indigo-300 rounded p-4 text-indigo-900 font-semibold text-lg shadow">
+      <label for="advanceInput" class="block mb-2">Enter Advance Money Taken:</label>
+      <input
+        type="number"
+        id="advanceInput"
+        min="0"
+        step="0.01"
+        placeholder="Enter advance amount"
+        class="w-full px-3 py-2 rounded border border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-indigo-900 font-semibold"
+      />
+    </div>
+
+    <div id="salaryBox" class="mt-4 w-full max-w-3xl flex gap-6 flex-wrap">
+      <div class="flex-1 min-w-[200px] bg-yellow-200 border border-yellow-400 rounded p-4 text-yellow-900 font-semibold text-lg shadow">
+        Salary based on days: <span id="salaryBasedOnDays">0</span>
+      </div>
+      <div class="flex-1 min-w-[200px] bg-red-200 border border-red-400 rounded p-4 text-red-900 font-semibold text-lg shadow">
+        Total Claim Amount: <span id="totalClaimAmount">0</span>
+      </div>
+      <div class="flex-1 min-w-[200px] bg-indigo-200 border border-indigo-400 rounded p-4 text-indigo-900 font-semibold text-lg shadow">
+        Advance Money Taken: <span id="advanceAmount">0</span>
+      </div>
+      <div class="flex-1 min-w-[200px] rounded p-4 font-semibold text-lg shadow" id="finalSalaryContainer">
+        Final Salary (Salary - Claim - Advance): <span id="finalSalary">0</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const monthInput = document.getElementById("month");
+    const workerNameInput = document.getElementById("workerName");
+    const attendanceBody = document.getElementById("attendanceBody");
+    const resetBtn = document.getElementById("resetBtn");
+    const attendanceTitle = document.getElementById("attendanceTitle");
+    const settingsForm = document.getElementById("settingsForm");
+    const saveBtn = document.getElementById("saveBtn");
+
+    const totalPresentEl = document.getElementById("totalPresent");
+    const totalWorkingHoursEl = document.getElementById("totalWorkingHours");
+    const totalOvertimeEl = document.getElementById("totalOvertime");
+    const totalClaimEl = document.getElementById("totalClaim");
+    const totalLateEl = document.getElementById("totalLate");
+    const totalEarlyLeaveEl = document.getElementById("totalEarlyLeave");
+    const adjustedWorkingHoursEl = document.getElementById("adjustedWorkingHours");
+    const totalAdjustedPlusOvertimeBox = document.getElementById("totalAdjustedPlusOvertimeBox");
+    const totalDaysBox = document.getElementById("totalDaysBox");
+    const salaryInput = document.getElementById("salaryInput");
+    const advanceInput = document.getElementById("advanceInput");
+
+    const salaryBasedOnDaysEl = document.getElementById("salaryBasedOnDays");
+    const totalClaimAmountEl = document.getElementById("totalClaimAmount");
+    const advanceAmountEl = document.getElementById("advanceAmount");
+    const finalSalaryEl = document.getElementById("finalSalary");
+    const finalSalaryContainer = document.getElementById("finalSalaryContainer");
+
+    // Utility functions
+    function pad(num) {
+      return num < 10 ? "0" + num : num;
+    }
+
+    function getDaysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function getDayName(year, month, day) {
+      const date = new Date(year, month, day);
+      return date.toLocaleDateString("en-US", { weekday: "long" });
+    }
+
+    // Sanitize worker name for key usage
+    function sanitizeName(name) {
+      return name.trim().toLowerCase().replace(/\s+/g, "_");
+    }
+
+    // LocalStorage keys
+    function attendanceKey(worker, year, month) {
+      return `attendance-${sanitizeName(worker)}-${year}-${month}`;
+    }
+
+    function advanceKey(worker, year, month) {
+      return `advance-${sanitizeName(worker)}-${year}-${month}`;
+    }
+
+    function saveAttendance(worker, year, month, attendance) {
+      localStorage.setItem(attendanceKey(worker, year, month), JSON.stringify(attendance));
+    }
+
+    function loadAttendance(worker, year, month) {
+      const data = localStorage.getItem(attendanceKey(worker, year, month));
+      return data ? JSON.parse(data) : {};
+    }
+
+    function saveAdvance(worker, year, month, amount) {
+      localStorage.setItem(advanceKey(worker, year, month), amount.toString());
+    }
+
+    function loadAdvance(worker, year, month) {
+      const data = localStorage.getItem(advanceKey(worker, year, month));
+      return data ? parseFloat(data) : 0;
+    }
+
+    // Render attendance table
+    function renderAttendance(worker, year, month) {
+      if (!worker) return;
+      const days = getDaysInMonth(year, month);
+      const attendance = loadAttendance(worker, year, month);
+      attendanceBody.innerHTML = "";
+
+      attendanceTitle.textContent = `Attendance for ${worker} - ${year}-${pad(month + 1)}`;
+      resetBtn.disabled = false;
+      saveBtn.disabled = false;
+
+      let totalPresent = 0;
+      let totalWorkingHours = 0;
+      let totalOvertime = 0;
+      let totalClaim = 0;
+      let totalLate = 0;
+      let totalEarlyLeave = 0;
+
+      for (let day = 1; day <= days; day++) {
+        const dayName = getDayName(year, month, day);
+        const dateStr = `${year}-${pad(month + 1)}-${pad(day)}`;
+        const dayData = attendance[dateStr] || { present: false, workingHours: 10, overtime: 0, claim: 0, late: 0, earlyLeave: 0 };
+
+        if (dayData.present) {
+          totalPresent++;
+          totalWorkingHours += Number(dayData.workingHours) || 0;
+          totalOvertime += Number(dayData.overtime) || 0;
+          totalClaim += Number(dayData.claim) || 0;
+          totalLate += Number(dayData.late) || 0;
+          totalEarlyLeave += Number(dayData.earlyLeave) || 0;
+        }
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-blue-50";
+
+        // Day name cell
+        const tdDay = document.createElement("td");
+        tdDay.className = "border border-gray-300 px-3 py-2 font-medium text-gray-700";
+        tdDay.textContent = dayName;
+
+        // Date cell
+        const tdDate = document.createElement("td");
+        tdDate.className = "border border-gray-300 px-3 py-2 text-gray-600";
+        tdDate.textContent = dateStr;
+
+        // Attendance cell with toggle button
+        const tdAttendance = document.createElement("td");
+        tdAttendance.className = "border border-gray-300 px-3 py-2";
+
+        const attendanceBtn = document.createElement("button");
+        attendanceBtn.type = "button";
+        attendanceBtn.className = `w-24 py-1 rounded font-semibold transition-colors ${
+          dayData.present ? "bg-green-500 text-white hover:bg-green-600" : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+        }`;
+        attendanceBtn.textContent = dayData.present ? "Present" : "Absent";
+
+        attendanceBtn.addEventListener("click", () => {
+          dayData.present = !dayData.present;
+          if (!dayData.present) {
+            dayData.workingHours = 10; // Reset working hours to 10 if absent (default)
+            dayData.overtime = 0; // Reset overtime if absent
+            dayData.claim = 0; // Reset claim if absent
+            dayData.late = 0; // Reset late if absent
+            dayData.earlyLeave = 0; // Reset early leave if absent
+          } else if (dayData.workingHours === 0) {
+            dayData.workingHours = 10; // Set to 10 if present and workingHours was 0
+          }
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderAttendance(worker, year, month);
+          calculateSalary();
+        });
+
+        tdAttendance.appendChild(attendanceBtn);
+
+        // Working Hours cell with number input
+        const tdWorkingHours = document.createElement("td");
+        tdWorkingHours.className = "border border-gray-300 px-3 py-2";
+
+        const workingHoursInput = document.createElement("input");
+        workingHoursInput.type = "number";
+        workingHoursInput.min = "0";
+        workingHoursInput.max = "24";
+        workingHoursInput.step = "0.25";
+        workingHoursInput.className = `w-32 px-2 py-1 rounded border border-gray-300 text-center focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          dayData.present ? "" : "bg-gray-100 cursor-not-allowed"
+        }`;
+        workingHoursInput.value = dayData.workingHours ?? 10;
+        workingHoursInput.disabled = !dayData.present;
+
+        workingHoursInput.addEventListener("input", () => {
+          let val = parseFloat(workingHoursInput.value);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > 24) val = 24;
+          dayData.workingHours = val;
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderTotals(attendance);
+          calculateSalary();
+        });
+
+        tdWorkingHours.appendChild(workingHoursInput);
+
+        // Late cell with number input
+        const tdLate = document.createElement("td");
+        tdLate.className = "border border-gray-300 px-3 py-2";
+
+        const lateInput = document.createElement("input");
+        lateInput.type = "number";
+        lateInput.min = "0";
+        lateInput.step = "0.25";
+        lateInput.className = `w-32 px-2 py-1 rounded border border-gray-300 text-center focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          dayData.present ? "" : "bg-gray-100 cursor-not-allowed"
+        }`;
+        lateInput.value = dayData.late ?? 0;
+        lateInput.disabled = !dayData.present;
+
+        lateInput.addEventListener("input", () => {
+          let val = parseFloat(lateInput.value);
+          if (isNaN(val) || val < 0) val = 0;
+          dayData.late = val;
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderTotals(attendance);
+          calculateSalary();
+        });
+
+        tdLate.appendChild(lateInput);
+
+        // Early Leave cell with number input
+        const tdEarlyLeave = document.createElement("td");
+        tdEarlyLeave.className = "border border-gray-300 px-3 py-2";
+
+        const earlyLeaveInput = document.createElement("input");
+        earlyLeaveInput.type = "number";
+        earlyLeaveInput.min = "0";
+        earlyLeaveInput.step = "0.25";
+        earlyLeaveInput.className = `w-32 px-2 py-1 rounded border border-gray-300 text-center focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          dayData.present ? "" : "bg-gray-100 cursor-not-allowed"
+        }`;
+        earlyLeaveInput.value = dayData.earlyLeave ?? 0;
+        earlyLeaveInput.disabled = !dayData.present;
+
+        earlyLeaveInput.addEventListener("input", () => {
+          let val = parseFloat(earlyLeaveInput.value);
+          if (isNaN(val) || val < 0) val = 0;
+          dayData.earlyLeave = val;
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderTotals(attendance);
+          calculateSalary();
+        });
+
+        tdEarlyLeave.appendChild(earlyLeaveInput);
+
+        // Overtime cell with number input (moved to end)
+        const tdOvertime = document.createElement("td");
+        tdOvertime.className = "border border-gray-300 px-3 py-2";
+
+        const overtimeInput = document.createElement("input");
+        overtimeInput.type = "number";
+        overtimeInput.min = "0";
+        overtimeInput.step = "0.25";
+        overtimeInput.className = `w-32 px-2 py-1 rounded border border-gray-300 text-center focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          dayData.present ? "" : "bg-gray-100 cursor-not-allowed"
+        }`;
+        overtimeInput.value = dayData.overtime ?? 0;
+        overtimeInput.disabled = !dayData.present;
+
+        overtimeInput.addEventListener("input", () => {
+          let val = parseFloat(overtimeInput.value);
+          if (isNaN(val) || val < 0) val = 0;
+          dayData.overtime = val;
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderTotals(attendance);
+          calculateSalary();
+        });
+
+        tdOvertime.appendChild(overtimeInput);
+
+        // Claim cell with number input (moved to end)
+        const tdClaim = document.createElement("td");
+        tdClaim.className = "border border-gray-300 px-3 py-2";
+
+        const claimInput = document.createElement("input");
+        claimInput.type = "number";
+        claimInput.min = "0";
+        claimInput.step = "0.01";
+        claimInput.className = `w-32 px-2 py-1 rounded border border-gray-300 text-center focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          dayData.present ? "" : "bg-gray-100 cursor-not-allowed"
+        }`;
+        claimInput.value = dayData.claim ?? 0;
+        claimInput.disabled = !dayData.present;
+
+        claimInput.addEventListener("input", () => {
+          let val = parseFloat(claimInput.value);
+          if (isNaN(val) || val < 0) val = 0;
+          dayData.claim = val;
+          attendance[dateStr] = dayData;
+          saveAttendance(worker, year, month, attendance);
+          renderTotals(attendance);
+          calculateSalary();
+        });
+
+        tdClaim.appendChild(claimInput);
+
+        tr.appendChild(tdDay);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdAttendance);
+        tr.appendChild(tdWorkingHours);
+        tr.appendChild(tdLate);
+        tr.appendChild(tdEarlyLeave);
+        tr.appendChild(tdOvertime);
+        tr.appendChild(tdClaim);
+
+        attendanceBody.appendChild(tr);
+      }
+
+      renderTotals(attendance);
+      calculateSalary();
+      loadAdvanceAmount(worker, year, month);
+    }
+
+    function renderTotals(attendance) {
+      let totalPresent = 0;
+      let totalWorkingHours = 0;
+      let totalOvertime = 0;
+      let totalClaim = 0;
+      let totalLate = 0;
+      let totalEarlyLeave = 0;
+
+      for (const dateStr in attendance) {
+        const dayData = attendance[dateStr];
+        if (dayData.present) {
+          totalPresent++;
+          totalWorkingHours += Number(dayData.workingHours) || 0;
+          totalOvertime += Number(dayData.overtime) || 0;
+          totalClaim += Number(dayData.claim) || 0;
+          totalLate += Number(dayData.late) || 0;
+          totalEarlyLeave += Number(dayData.earlyLeave) || 0;
+        }
+      }
+
+      const adjustedWorkingHours = totalWorkingHours - totalLate - totalEarlyLeave;
+      const totalAdjustedPlusOvertime = adjustedWorkingHours + totalOvertime;
+      const days = totalAdjustedPlusOvertime / 10;
+
+      totalPresentEl.textContent = totalPresent;
+      totalWorkingHoursEl.textContent = totalWorkingHours.toFixed(2);
+      totalLateEl.textContent = totalLate.toFixed(2);
+      totalEarlyLeaveEl.textContent = totalEarlyLeave.toFixed(2);
+      totalOvertimeEl.textContent = totalOvertime.toFixed(2);
+      totalClaimEl.textContent = totalClaim.toFixed(2);
+      adjustedWorkingHoursEl.textContent = adjustedWorkingHours.toFixed(2);
+
+      totalAdjustedPlusOvertimeBox.textContent = `Total Adjusted Working Hours + Overtime: ${totalAdjustedPlusOvertime.toFixed(2)} hours`;
+      totalDaysBox.textContent = `Days (Total Adjusted Working Hours + Overtime ÷ 10): ${days.toFixed(2)}`;
+
+      return { days, totalClaim };
+    }
+
+    function calculateSalary() {
+      const salary = parseFloat(salaryInput.value);
+      if (isNaN(salary) || salary <= 0) {
+        salaryBasedOnDaysEl.textContent = "0";
+        totalClaimAmountEl.textContent = "0";
+        advanceAmountEl.textContent = "0";
+        finalSalaryEl.textContent = "0";
+        finalSalaryEl.classList.remove("text-red-700");
+        finalSalaryEl.classList.remove("text-green-700");
+        return;
+      }
+      const attendance = loadAttendance(workerNameInput.value.trim(), ...getSelectedYearMonth());
+      const { days, totalClaim } = renderTotals(attendance);
+      const dailySalary = salary / 30;
+      const salaryBasedOnDays = dailySalary * days;
+
+      const advance = parseFloat(advanceInput.value);
+      const advanceVal = (!isNaN(advance) && advance > 0) ? advance : 0;
+
+      salaryBasedOnDaysEl.textContent = salaryBasedOnDays.toFixed(2);
+      totalClaimAmountEl.textContent = totalClaim.toFixed(2);
+      advanceAmountEl.textContent = advanceVal.toFixed(2);
+
+      const finalSalary = salaryBasedOnDays - totalClaim - advanceVal;
+
+      finalSalaryEl.textContent = finalSalary.toFixed(2);
+
+      if (finalSalary < 0) {
+        finalSalaryEl.classList.add("text-red-700");
+        finalSalaryEl.classList.remove("text-green-700");
+      } else {
+        finalSalaryEl.classList.remove("text-red-700");
+        finalSalaryEl.classList.add("text-green-700");
+      }
+    }
+
+    function getSelectedYearMonth() {
+      if (!monthInput.value) return [0, 0];
+      const [year, month] = monthInput.value.split("-").map(Number);
+      return [year, month - 1];
+    }
+
+    function loadAdvanceAmount(worker, year, month) {
+      const advance = loadAdvance(worker, year, month);
+      advanceInput.value = advance.toFixed(2);
+      advanceAmountEl.textContent = advance.toFixed(2);
+    }
+
+    salaryInput.addEventListener("input", () => {
+      calculateSalary();
+    });
+
+    advanceInput.addEventListener("input", () => {
+      const worker = workerNameInput.value.trim();
+      if (!worker) return;
+      if (!monthInput.value) return;
+      const [year, month] = getSelectedYearMonth();
+      let val = parseFloat(advanceInput.value);
+      if (isNaN(val) || val < 0) val = 0;
+      advanceInput.value = val.toFixed(2);
+      saveAdvance(worker, year, month, val);
+      calculateSalary();
+    });
+
+    monthInput.addEventListener("change", () => {
+      if (workerNameInput.value.trim() !== "") {
+        const [year, month] = getSelectedYearMonth();
+        renderAttendance(workerNameInput.value.trim(), year, month);
+        loadAdvanceAmount(workerNameInput.value.trim(), year, month);
+        calculateSalary();
+      }
+    });
+
+    workerNameInput.addEventListener("change", () => {
+      if (monthInput.value !== "") {
+        const [year, month] = getSelectedYearMonth();
+        renderAttendance(workerNameInput.value.trim(), year, month);
+        loadAdvanceAmount(workerNameInput.value.trim(), year, month);
+        calculateSalary();
+      }
+    });
+
+    // Initialize form with current month and empty worker
+    function init() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+
+      monthInput.value = `${year}-${pad(month + 1)}`;
+      attendanceTitle.textContent = "Please enter worker name and select month to load attendance.";
+      resetBtn.disabled = true;
+      saveBtn.disabled = true;
+      attendanceBody.innerHTML = "";
+      totalPresentEl.textContent = "0";
+      totalWorkingHoursEl.textContent = "0";
+      totalLateEl.textContent = "0";
+      totalEarlyLeaveEl.textContent = "0";
+      totalOvertimeEl.textContent = "0";
+      totalClaimEl.textContent = "0.00";
+      adjustedWorkingHoursEl.textContent = "0";
+      totalAdjustedPlusOvertimeBox.textContent = "Total Adjusted Working Hours + Overtime: 0 hours";
+      totalDaysBox.textContent = "Days (Total Adjusted Working Hours + Overtime ÷ 10): 0";
+      salaryBasedOnDaysEl.textContent = "0";
+      totalClaimAmountEl.textContent = "0";
+      advanceAmountEl.textContent = "0";
+      finalSalaryEl.textContent = "0";
+      finalSalaryEl.classList.remove("text-red-700");
+      finalSalaryEl.classList.remove("text-green-700");
+      advanceInput.value = "";
+    }
+
+    // Handle form submit to load attendance
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const worker = workerNameInput.value.trim();
+      if (!worker) {
+        alert("Please enter a worker name.");
+        return;
+      }
+      if (!monthInput.value) {
+        alert("Please select a month.");
+        return;
+      }
+      const [year, month] = getSelectedYearMonth();
+      renderAttendance(worker, year, month);
+      loadAdvanceAmount(worker, year, month);
+      calculateSalary();
+      saveBtn.disabled = false;
+    });
+
+    // Reset attendance for current worker and month
+    resetBtn.addEventListener("click", () => {
+      const worker = workerNameInput.value.trim();
+      if (!worker) return;
+      if (!monthInput.value) return;
+      if (!confirm(`Are you sure you want to reset attendance and advance for ${worker} for ${monthInput.value}?`)) return;
+
+      const [year, month] = getSelectedYearMonth();
+      localStorage.removeItem(attendanceKey(worker, year, month));
+      localStorage.removeItem(advanceKey(worker, year, month));
+      renderAttendance(worker, year, month);
+      advanceInput.value = "";
+      advanceAmountEl.textContent = "0";
+      calculateSalary();
+      saveBtn.disabled = true;
+    });
+
+    // Save attendance button
+    saveBtn.addEventListener("click", () => {
+      const worker = workerNameInput.value.trim();
+      if (!worker) {
+        alert("Please enter a worker name.");
+        return;
+      }
+      if (!monthInput.value) {
+        alert("Please select a month.");
+        return;
+      }
+      const [year, month] = getSelectedYearMonth();
+      const attendance = loadAttendance(worker, year, month);
+      saveAttendance(worker, year, month, attendance);
+      let advanceVal = parseFloat(advanceInput.value);
+      if (isNaN(advanceVal) || advanceVal < 0) advanceVal = 0;
+      saveAdvance(worker, year, month, advanceVal);
+      alert("Attendance and advance saved successfully!");
+    });
+
+    init();
+  </script>
+</body>
+</html>
